@@ -22,6 +22,9 @@ npx remotion render SillaVacia out/silla-vacia.mp4 --codec=h264 --crf=18 --audio
 
 # Portada para la cuadrícula del perfil
 npx remotion still Portada out/portada.png
+
+# Carrusel de Instagram (7 láminas 1080×1350) → PUBLICACIONES-MI-TARJETICA/25-carrusel-silla-vacia/
+node scripts/render-carrusel.mjs
 ```
 
 - En un servidor **sin tarjeta gráfica** (Linux en la nube, Docker) agrega `--gl=swangle`
@@ -57,6 +60,7 @@ src/
     Street.tsx        andén, faroles, vecinos, charcos de luz
     primitives.tsx    cajas, cilindros y texturas en canvas
   ui/                 piezas 2D: celular, tarjeta de sellos, tipeo, subtítulo, isotipo
+  carrusel/           carrusel de Instagram: Carrusel.tsx (7 láminas), copy.ts (textos y caption), qr.ts
 scripts/make-audio.py audio de relleno sintetizado
 public/               music.mp3, notification.mp3, door.mp3, stamp.mp3, fonts/
 ```

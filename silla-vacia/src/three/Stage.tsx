@@ -41,6 +41,9 @@ const Env: React.FC = () => {
 
 export type WorldState = {
   T: number;
+  /** Tamaño del lienzo (por defecto el del video). Lo usa el carrusel para paneles 3D. */
+  width?: number;
+  height?: number;
   cam: Cam;
   andres: AndresState;
   lamp: number;
@@ -54,10 +57,10 @@ export type WorldState = {
  * La copia invertida (scale y = -1) bajo el piso semitransparente es el
  * "reflejo" del piso mojado: barato de renderizar y sin texturas externas.
  */
-export const Stage: React.FC<WorldState> = ({ T, cam, andres, lamp, interior, door, fog }) => (
+export const Stage: React.FC<WorldState> = ({ T, width = VIDEO.width, height = VIDEO.height, cam, andres, lamp, interior, door, fog }) => (
   <ThreeCanvas
-    width={VIDEO.width}
-    height={VIDEO.height}
+    width={width}
+    height={height}
     shadows
     gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 }}
     camera={{ fov: cam.fov, position: cam.pos }}
