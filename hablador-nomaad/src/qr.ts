@@ -1,6 +1,12 @@
-/** QR del hablador (33×33 módulos). PROVISIONAL: copiado de la imagen que mandó el cliente, que NO se puede leer (datos dañados). Reemplázalo con: python3 scripts/qr-from-url.py "<enlace>" */
+/**
+ * QR del hablador (33×33 módulos, "1" = módulo oscuro).
+ * Copia vectorial exacta del QR que envió el cliente (0 diferencias módulo a módulo con su imagen);
+ * el cliente confirmó que es el QR real de su tarjeta. Para cambiarlo por otro enlace:
+ *   python3 scripts/qr-from-url.py "<enlace>"
+ */
 export const QR_URL = "";
-export const QR_VERIFIED = false;
+/** true = QR confirmado (por verificación automática o por el cliente): no sale la marca de BORRADOR. */
+export const QR_VERIFIED = true;
 export const QR_MODULES = [
   "111111101011001111100001001111111",
   "100000100011000011010010001000001",

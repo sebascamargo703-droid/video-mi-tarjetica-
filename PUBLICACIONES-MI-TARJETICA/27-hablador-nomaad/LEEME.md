@@ -1,29 +1,25 @@
 # Hablador de mostrador — NØMAAD
 
-> **Estado: BORRADOR.** El QR que mandó el cliente **no se puede leer** (ningún lector lo abre: los datos
-> del código están dañados; solo se alcanza a leer que empieza por `https://a…`). Por eso el QR del
-> hablador lleva encima la marca roja "BORRADOR · QR POR CONFIRMAR". **No imprimir todavía.**
-> Con el enlace correcto de la tarjeta (o un QR nuevo descargado del panel de Mi Tarjetica) se regenera en un minuto.
-
 | Archivo | Para qué |
 |---|---|
 | `hablador-nomaad-A5.png` / `.pdf` | Hablador A5 vertical (148×210 mm, 300 ppp) para porta-hablador acrílico o mostrador |
 | `hablador-nomaad-A4-2-por-hoja.png` / `.pdf` | Hoja A4 horizontal con 2 habladores A5 y línea de corte al centro |
 
-Diseño: fondo negro con marco y letras de neón dorado (como el logo NØMAAD), logo arriba,
-"Tarjeta de sellos digital · Junta sellos y gana premios", tira de sellos con premio al final, QR grande
-y 3 pasos: apunta la cámara, guarda tu tarjeta en el celular, suma un sello en cada visita.
-Pie: "Funciona con Mi Tarjetica · mitarjetica.com".
+**Diseño (línea premium):** negro profundo con filete dorado fino doble; el logo de neón de NØMAAD es el
+único elemento que brilla. Debajo: filete con rombo, "PROGRAMA DE FIDELIDAD", titular "Junta sellos y gana
+**premios**", tira de sellos dorados con el regalo al final, el QR grande al centro en tarjeta blanca
+("Escanea con la cámara de tu celular"), 3 pasos con íconos de línea, "GRATIS · SIN DESCARGAR APPS" y
+"Funciona con Mi Tarjetica · mitarjetica.com".
 
-**Premio:** no se conoce todavía, así que el titular es genérico ("Junta sellos y gana premios").
-Si el negocio lo define, se escribe en `premio` de `src/copy.ts` y el titular cambia a "Junta sellos y gana …".
+**QR:** es una copia vectorial exacta del QR que envió el cliente (0 diferencias módulo a módulo), que el
+cliente confirmó como el real. En nuestras pruebas ningún lector automático pudo abrirlo, así que
+**antes de imprimir varios, escanéalo con el celular** (desde la pantalla o una hoja de prueba) y confirma
+que abre la tarjeta de NØMAAD. Si no abre, descarga el QR del panel de Mi Tarjetica o copia el enlace y corre
+`python3 scripts/qr-from-url.py "<enlace>"` en `../../hablador-nomaad/`.
 
-**Imprimir:** al 100 % (sin "ajustar a la página"), en papel propalcote o cartulina de 250–300 g; mate o brillante.
+**Premio:** el titular es genérico ("gana premios"). Si el negocio lo define, se escribe en `premio` de
+`src/copy.ts` y el titular cambia a "Junta sellos y gana …".
 
-## Poner el QR correcto
-Desde `../../hablador-nomaad/`:
-```bash
-python3 scripts/qr-from-url.py "https://app.mitarjetica.com/<enlace-de-nomaad>"   # genera src/qr.ts y lo verifica
-node scripts/render.mjs                                                          # vuelve a exportar PNG y PDF
-```
-Al generar el QR desde el enlace desaparece la marca de BORRADOR.
+**Imprimir:** al 100 % (sin "ajustar a la página"), en propalcote o cartulina de 250–300 g, mate se ve más premium.
+
+Se genera desde `../../hablador-nomaad/` → `node scripts/render.mjs`.

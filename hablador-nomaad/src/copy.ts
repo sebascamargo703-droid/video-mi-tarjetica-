@@ -4,14 +4,15 @@
  * y aparece en el titular; si queda vacío se usa el titular genérico.
  */
 export const COPY = {
-  kicker: "TARJETA DE SELLOS DIGITAL",
+  kicker: "PROGRAMA DE FIDELIDAD",
   premio: "",
-  titleGeneric: ["JUNTA SELLOS", "Y GANA PREMIOS"],
-  titleWithPrize: (premio: string) => ["JUNTA SELLOS", `Y GANA ${premio.toUpperCase()}`],
+  /** Titular: la parte entre [corchetes] va en dorado. */
+  titleGeneric: ["Junta sellos y", "gana [premios]"],
+  titleWithPrize: (premio: string) => ["Junta sellos y gana", `[${premio}]`],
   stampsHint: "Cada visita suma un sello",
-  scan: "¡Escanéame!",
-  steps: ["Apunta la cámara al código", "Guarda tu tarjeta en el celular", "Suma un sello en cada visita"],
-  free: "Es gratis y no instalas ninguna app",
+  scan: "Escanea con la cámara de tu celular",
+  steps: ["Escanea\nel código", "Guarda tu tarjeta\nen el celular", "Suma un sello\nen cada visita"],
+  free: "Gratis · Sin descargar apps",
   poweredBy: "Funciona con",
   site: "mitarjetica.com",
 } as const;
