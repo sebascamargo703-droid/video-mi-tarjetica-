@@ -30,6 +30,7 @@ Colores de marca: verde `#0E5244`, tinta `#1B1613`, papel `#F6F2EA`, menta `#69D
 | `24-video-silla-vacia/` | Reel 3D "La silla vacía" para barberías: una silla vacía bajo una luz ámbar ("Esta silla era de Andrés… hace 2 meses que no viene"), Andrés pasa cerca, le llega el aviso "te falta 1 corte para tu premio", se devuelve y cae el sello 10. Cierra con mitarjetica.com (música y efectos de relleno, reemplazables) | MP4 1080×1920, 22 s + portada | Reels / TikTok |
 | `25-carrusel-silla-vacia/` | Carrusel "La silla vacía" para barberías: la historia de Andrés en 7 láminas con el mundo 3D del reel (QR, sellos que llegan solos, 2 meses sin venir, aviso por cercanía, corte gratis) y cierre con QR a mitarjetica.com + `caption.txt` | 7 × PNG 1080×1350 | Feed de Instagram (carrusel) |
 | `26-carrusel-5-trucos/` | Carrusel educativo "5 trucos para que tus clientes sí llenen la tarjeta de sellos": regala los primeros sellos (estudio del lavadero: 19 % vs. 34 %), premio cerca, premio que quieran, mostrar cuánto falta y avisar en el momento justo. Cierre con QR + `caption.txt` con fuentes | 7 × PNG 1080×1350 | Feed de Instagram (carrusel) |
+| `27-hablador-nomaad/` | Hablador de mostrador para NØMAAD en su estilo neón dorado: logo, "Junta sellos y gana premios", tira de sellos, QR y 3 pasos. **Borrador:** el QR que mandaron no se puede leer; falta el enlace correcto antes de imprimir | PNG + PDF A5 (300 ppp) y A4 con 2 por hoja | Imprimir y poner en el mostrador |
 | `06-carruseles-editoriales/` | 4 carruseles editoriales (verde #145B44 / blanco): cuánto vale un cliente, premios que funcionan, cartoncito vs. Mi Tarjetica, cómo funciona — cada uno con `caption.txt` | PNG 1080×1350 | Feed de Instagram (carrusel) |
 
 **En total:** 11 videos, 71 imágenes de carrusel (10 carruseles), 14 historias y 6 posts, más 8 historias de precios con su portada de destacada.
@@ -76,6 +77,7 @@ Todo se genera desde el proyecto `../mi-tarjetica-launch/` (Remotion):
 - Video La silla vacía (3D, barbería): proyecto `../silla-vacia/` → `npx remotion render SillaVacia out/silla-vacia.mp4 --codec=h264 --crf=18` (en servidor sin GPU: `--gl=swangle`)
 - Carrusel La silla vacía: proyecto `../silla-vacia/` → `node scripts/render-carrusel.mjs` (sin GPU: `REMOTION_GL=swangle`)
 - Carrusel 5 trucos: proyecto `../carrusel-trucos/` → `node scripts/render.mjs`
+- Hablador NØMAAD: proyecto `../hablador-nomaad/` → `python3 scripts/qr-from-url.py "<enlace>"` + `node scripts/render.mjs`
 - Video ¿Es legal?: proyecto `../es-legal/` → `npx remotion render EsLegal out/es-legal.mp4 --codec=h264 --crf=16` + `bash scripts/master-audio.sh out/es-legal.mp4`
 - Foto de grupo de WhatsApp: `python3 ../whatsapp-grupo/make.py` (y copiar `whatsapp-grupo/out/` a `13-foto-grupo-whatsapp/`)
 - Banner YouTube Meguiar's: proyecto `../cenefa-meguiars/` → `npx remotion still src/index.ts BannerYouTube out/banner-youtube.png` → `12-banner-youtube-meguiars/`
