@@ -18,6 +18,6 @@ for (const n of ids) {
   const id = `Carrusel-${n}`;
   const composition = await selectComposition({ serveUrl, id, browserExecutable, envVariables, chromiumOptions });
   const output = path.join(outDir, `${n}.png`);
-  await renderStill({ composition, serveUrl, output, imageFormat: "png", browserExecutable, envVariables, chromiumOptions, timeoutInMilliseconds: 300000 });
+  await renderStill({ composition, serveUrl, output, imageFormat: "png", scale: Number(process.env.SCALE ?? 1), browserExecutable, envVariables, chromiumOptions, timeoutInMilliseconds: 300000 });
   console.log("✓", output);
 }

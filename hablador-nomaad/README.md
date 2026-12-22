@@ -11,6 +11,6 @@ npx remotion studio            # previsualizar
 ```
 
 - `src/copy.ts`: textos (y el premio, cuando el negocio lo defina).
-- `src/Hablador.tsx`: diseño. Mientras `QR_VERIFIED` sea `false` sale la marca "BORRADOR" sobre el QR.
+- `src/Hablador.tsx`: diseño. El QR actual está dañado de origen y no abre (ver `src/qr.ts`): falta el enlace.
 - `public/nomaad-logo.png`: logo del cliente (recortado del archivo que envió).
 - `scripts/qr-from-url.py` necesita `pip install "qrcode[pil]"` (y `zxing-cpp` para verificar la lectura).

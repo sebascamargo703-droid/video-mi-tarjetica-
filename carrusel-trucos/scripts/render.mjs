@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const [outArg, ...only] = process.argv.slice(2);
-const outDir = path.resolve(outArg ?? "../PUBLICACIONES-MI-TARJETICA/26-carrusel-5-trucos");
+const outDir = path.resolve(outArg ?? "../PUBLICACIONES-MI-TARJETICA/26-carrusel-cual-se-llena-mas");
 const browserExecutable = process.env.REMOTION_BROWSER ?? null;
 const envVariables = { REMOTION_LOCAL_FONTS: process.env.REMOTION_LOCAL_FONTS ?? "" };
 const chromiumOptions = { gl: process.env.REMOTION_GL ?? "angle" };

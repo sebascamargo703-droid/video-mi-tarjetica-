@@ -1,7 +1,7 @@
 {
   "name": "carrusel-trucos",
   "version": "1.0.0",
-  "description": "Mi Tarjetica — Carrusel '5 trucos para que tus clientes sí llenen la tarjeta de sellos'",
+  "description": "Mi Tarjetica — Carrusel '¿Cuál tarjeta se llena más?'",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {

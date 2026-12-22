@@ -1,64 +1,33 @@
 /**
  * Textos del carrusel "La silla vacía" (Instagram, 7 láminas 1080×1350).
- * Lo que va entre [corchetes] se pinta en verde (o menta sobre fondo verde).
+ * Regla: una idea por lámina, máximo ~12 palabras. Lo que va entre [corchetes] se pinta de ámbar.
  */
 export const CARRUSEL = {
-  portada: {
-    kicker: "UNA HISTORIA DE BARBERÍA 💈",
-    title: "Esta silla era\nde [Andrés]…",
-    sub: "y así fue como volvió →",
+  s1: { title: "Esta silla\nera de\nAndrés.", note: "61 días sin venir." },
+  s2: { stamp: "Día 30", title: "No fue por el corte.\n[Se le olvidó.]" },
+  s3: { stamp: "Día 45", title: "Y le faltaba\n[uno solo.]" },
+  s4: { stamp: "Día 61, viernes, 8:47 p. m.", title: "Pasó a media\ncuadra.", notifTitle: "💈 Barbería El Corte", notifBody: "Te falta 1 corte para tu premio" },
+  s5: { stamp: "8:48 p. m.", title: "Se devolvió." },
+  s6: { stamp: "8:52 p. m.", title: "El corte 10 fue gratis.\n[El 11 ya lo pagó.]" },
+  s7: {
+    title: "¿Quién falta\nen tu silla?",
+    body: "Mi Tarjetica le avisa a tu cliente cuando pasa cerca de tu barbería.",
+    cta: "Comenta TARJETICA",
+    ctaNote: "y te mando el link para empezar gratis",
   },
-  corte1: {
-    chip: "CORTE 1",
-    title: "Escaneó un [QR]\nen el espejo.",
-    body: "Guardó su tarjeta de sellos en el celular. Sin descargar ninguna app.",
-    sticker: "Escanéame y guarda\ntu tarjeta de sellos",
-  },
-  cortes: {
-    chip: "CORTES 2 AL 9",
-    title: "Cada vez que pagaba,\nel [sello] le llegaba solo.",
-    body: "Sin tarjeta de papel que se moje, se pierda o se quede en el otro pantalón.",
-    notifTitle: "💈 Barbería El Corte",
-    notifBody: "+1 sello ✂️ Vas 9 de 10",
-  },
-  olvido: {
-    chip: "2 MESES DESPUÉS",
-    title: "Y un día…\n[dejó de venir].",
-    body: "No fue por el corte. Se le olvidó, como le pasa a casi todos.",
-    tag: "Última visita: hace 61 días",
-  },
-  aviso: {
-    chip: "UN VIERNES EN LA NOCHE",
-    title: "Pasó cerca\ny su celular le [avisó].",
-    body: "El aviso por cercanía le recordó justo a tiempo que le faltaba un solo corte.",
-    notifTitle: "💈 Barbería El Corte",
-    notifBody: "Te falta 1 corte para tu premio 🎁",
-  },
-  volvio: {
-    chip: "ESA MISMA NOCHE",
-    title: "Se devolvió.\n[La silla se llenó.]",
-    body: "Décimo sello, corte gratis, y un cliente que vuelve el próximo mes.",
-    badge: "¡Corte gratis! 🎁",
-  },
-  cta: {
-    title: "Que tu silla\n[no se quede vacía].",
-    bullets: ["Sellos que llegan solos al celular", "Aviso cuando tu cliente pasa cerca", "El premio lo escoges tú"],
-    url: "mitarjetica.com",
-    start: "Empieza gratis",
-    comment: "Comenta TARJETICA y te mando el link",
-  },
-  caption: `Esta silla era de Andrés… hace 2 meses que no viene. 💈
+  caption: `Andrés no se fue bravo. Tampoco encontró un barbero mejor.
+Se le olvidó. 💈
 
-No fue por el corte: se le olvidó, como le pasa a casi todos tus clientes.
-Hasta que una noche pasó cerca de la barbería, su celular le avisó "te falta 1 corte para tu premio" y se devolvió.
+Llevaba 9 cortes de 10 y no volvió en 61 días. Hasta que un viernes pasó a media cuadra y el celular le avisó: "Te falta 1 corte para tu premio".
 
-Así funciona Mi Tarjetica:
-✂️ La tarjeta de sellos vive en el celular de tu cliente (sin descargar apps).
-📍 Cuando pasa cerca, le llega el aviso.
-🎁 El premio lo escoges tú.
+El corte 10 fue gratis. El 11 ya lo pagó.
 
-Desliza para ver la historia completa 👉
-Comenta TARJETICA y te mando el link para crear la tuya gratis. 💚
+Eso hace Mi Tarjetica: la tarjeta de sellos vive en el celular de tu cliente, sin descargar apps, y le avisa cuando pasa cerca de tu negocio.
 
-#MiTarjetica #Barberia #Barberos #BarberiaColombia #BarberShop #TarjetaDeSellos #Fidelizacion #NegociosColombia #Emprendimiento`,
+¿Quién falta en tu silla?
+Comenta TARJETICA y te mando el link para empezar gratis.
+
+(Andrés y la barbería son un ejemplo.)
+
+#Barberia #BarberiaColombia #Barberos #NegociosColombia #Fidelizacion #MiTarjetica`,
 } as const;

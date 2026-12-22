@@ -1,26 +1,21 @@
-# Carrusel "La silla vacía" — para barberías
+# Carrusel "La silla vacía" (barberías) · versión 2
 
-`01.png` … `07.png` · 7 láminas de 1080×1350 (4:5) para el feed de Instagram, en orden.
-`caption.txt` · texto de la publicación listo para pegar.
-`vista-general.jpg` · las 7 láminas una al lado de la otra, para revisar rápido.
+`01.png` a `07.png`, 1080×1350, en orden. `caption.txt`, texto listo para pegar. `vista-general.jpg`, para revisar.
 
-Cuenta en fotos fijas la historia del reel `24-video-silla-vacia`, con el mismo mundo 3D:
+La historia del reel 24 contada como película: escena 3D a pantalla completa, un titular y la fecha u hora.
 
-| # | Lámina | Qué muestra |
+| # | Hora | Titular |
 |---|---|---|
-| 1 | **Portada** (verde) | "Esta silla era de Andrés…" + la silla vacía bajo la luz ámbar |
-| 2 | Corte 1 | Escaneó el QR del espejo y guardó la tarjeta en el celular, sin app (tarjeta 1/10) |
-| 3 | Cortes 2 al 9 | Cada vez que pagaba, el sello le llegaba solo (aviso "+1 sello · Vas 9 de 10" y tarjeta 9/10) |
-| 4 | 2 meses después | "Y un día… dejó de venir": Andrés pasa frente a la barbería sin mirarla ("Última visita: hace 61 días") |
-| 5 | Un viernes en la noche | Pasó cerca y le llegó el aviso "Te falta 1 corte para tu premio 🎁" |
-| 6 | Esa misma noche | Se devolvió, la silla se llenó: tarjeta 10/10 y "¡Corte gratis!" |
-| 7 | **Cierre** (verde) | "Que tu silla no se quede vacía" + 3 beneficios + QR a mitarjetica.com + "Comenta TARJETICA" |
+| 1 | | Esta silla era de Andrés. 61 días sin venir. |
+| 2 | Día 30 | No fue por el corte. Se le olvidó. |
+| 3 | Día 45 | Y le faltaba uno solo. (tarjeta 9/10) |
+| 4 | Día 61, 8:47 p. m. | Pasó a media cuadra. (le llega el aviso) |
+| 5 | 8:48 p. m. | Se devolvió. |
+| 6 | 8:52 p. m. | El corte 10 fue gratis. El 11 ya lo pagó. |
+| 7 | | ¿Quién falta en tu silla? Comenta TARJETICA |
 
-El QR de las láminas 2 y 7 es real y abre https://mitarjetica.com.
-La barbería y Andrés son ficticios.
+Andrés y la barbería son un ejemplo, y el caption lo dice.
 
-**Cuándo publicarlo:** 2 o 3 días después del reel de la silla vacía, de 11 a. m. a 1 p. m.
-Compártelo también en historias y responde cada comentario "TARJETICA" con el link.
-
-Se genera desde `../../silla-vacia/` → `node scripts/render-carrusel.mjs` (textos en `src/carrusel/copy.ts`,
-diseño en `src/carrusel/Carrusel.tsx`; en un servidor sin GPU: `REMOTION_GL=swangle node scripts/render-carrusel.mjs`).
+Se genera desde `../../silla-vacia/`: textos en `src/carrusel/copy.ts`, diseño en `src/carrusel/Carrusel.tsx`,
+`SCALE=2 node scripts/render-carrusel.mjs <carpeta>` y se reduce a 1080×1350 (sin GPU: `REMOTION_GL=swangle`).
+La versión anterior está en el commit 25b7992.

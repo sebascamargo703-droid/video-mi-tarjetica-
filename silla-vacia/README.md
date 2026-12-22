@@ -60,7 +60,7 @@ src/
     Street.tsx        andén, faroles, vecinos, charcos de luz
     primitives.tsx    cajas, cilindros y texturas en canvas
   ui/                 piezas 2D: celular, tarjeta de sellos, tipeo, subtítulo, isotipo
-  carrusel/           carrusel de Instagram: Carrusel.tsx (7 láminas), copy.ts (textos y caption), qr.ts
+  carrusel/           carrusel de Instagram: Carrusel.tsx (7 láminas), copy.ts (textos y caption)
 scripts/make-audio.py audio de relleno sintetizado
 public/               music.mp3, notification.mp3, door.mp3, stamp.mp3, fonts/
 ```

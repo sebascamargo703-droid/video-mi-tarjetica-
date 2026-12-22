@@ -1,12 +1,14 @@
 /**
- * QR del hablador (33×33 módulos, "1" = módulo oscuro).
- * Copia vectorial exacta del QR que envió el cliente (0 diferencias módulo a módulo con su imagen);
- * el cliente confirmó que es el QR real de su tarjeta. Para cambiarlo por otro enlace:
+ * QR del hablador (33×33 módulos, "1" = módulo oscuro): copia exacta de la imagen que envió el cliente.
+ *
+ * OJO, NO ABRE EN NINGÚN CELULAR. La imagen trae dañada la franja central (columnas 15 a 24): 14 de los
+ * 32 datos del primer bloque llegaron cambiados y este tipo de QR solo corrige 9. La corrección de
+ * errores del propio código demuestra que el original empieza por "https://app.mitarjetica.com/no" y
+ * tiene 50 caracteres; el resto no se puede recuperar. Con el enlace correcto se regenera así:
  *   python3 scripts/qr-from-url.py "<enlace>"
  */
 export const QR_URL = "";
-/** true = QR confirmado (por verificación automática o por el cliente): no sale la marca de BORRADOR. */
-export const QR_VERIFIED = true;
+export const QR_VERIFIED = false;
 export const QR_MODULES = [
   "111111101011001111100001001111111",
   "100000100011000011010010001000001",
