@@ -70,8 +70,8 @@ export const Brand: React.FC<{ t: number; at: number }> = ({ t, at }) => {
 
 /** Transición: una ola de espuma tapa la pantalla y se escurre. */
 export const FoamWipe: React.FC<{ t: number; at: number }> = ({ t, at }) => {
-  const a = seg(t, at - 0.27, at - 0.02, EASE.soft);
-  const b = seg(t, at + 0.05, at + 0.46, EASE.soft);
+  const a = seg(t, at - 0.24, at - 0.01, EASE.soft);
+  const b = seg(t, at + 0.01, at + 0.38, EASE.soft);
   if (a <= 0 || b >= 1) return null;
   const H = VIDEO.height;
   const top = H * 1.18 - a * H * 1.36;

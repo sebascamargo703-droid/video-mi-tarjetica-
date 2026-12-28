@@ -12,7 +12,7 @@ import { Ball, Beam, Box, Cyl, drawTexture, geo, Instances, type Inst, Mat, useL
  * Los faros son los ojos (con párpado), la boca se mueve con la voz y el polvo del vidrio
  * trasero es una textura viva donde se escribe.
  */
-export type Face = { lid: number; tilt: number; gaze: [number, number]; open: number; smile: number; wide?: number };
+export type Face = { lid: number; tilt: number; gaze: [number, number]; open: number; smile: number; wide?: number; wink?: number };
 export type CarState = {
   pos: V3;
   yaw: number;
@@ -239,23 +239,23 @@ const RearWiper: React.FC<{ text: string; write: number; active: boolean; wave?:
 
 const Eye: React.FC<{ side: number; face: Face; color: string; dirt: number }> = ({ side, face, color, dirt }) => {
   const r = 0.225 * (face.wide ?? 1);
-  const lid = lerp(-1.25, 1.2, Math.max(0, Math.min(1, face.lid)));
+  const lid = lerp(-1.25, 1.2, Math.max(0, Math.min(1, side > 0 ? Math.max(face.lid, (face.wink ?? 0) * 0.96) : face.lid)));
   const gx = face.gaze[0] * 0.085;
   const gy = face.gaze[1] * 0.075;
   const lidColor = `#${new THREE.Color(color).lerp(new THREE.Color(COLORS.dust), dirt * 0.75).getHexString()}`;
   return (
     <group position={[side * 0.53, 0.83, 1.95]}>
-      <Cyl r={r * 1.13} h={0.07} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.01]} color="#20232B" rough={0.4} metal={0.4} />
+      <Cyl r={r * 1.19} h={0.07} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.01]} color="#20232B" rough={0.4} metal={0.4} />
       <group scale={[1, 1, 0.52]}>
         <Ball r={r} seg={44} color="#FFFFFF" rough={0.18} emissive="#FFF4DC" glow={0.28} />
         <group rotation={[-gy * 4.2, gx * 4.2, 0]}>
           <Ball r={r * 0.56} seg={48} position={[0, 0, r * 0.65]} scale={[1, 1, 0.75]} color="#5A3215" rough={0.2} />
-          <Ball r={r * 0.36} seg={36} position={[0, 0, r * 0.87]} scale={[1, 1, 0.7]} color="#0A0708" rough={0.08} />
-          <Ball r={r * 0.13} seg={12} position={[-r * 0.17, r * 0.2, r * 1.08]} color="#FFFFFF" emissive="#FFFFFF" glow={1.4} cast={false} />
+          <Ball r={r * 0.36} seg={36} position={[0, 0, r * 0.83]} scale={[1, 1, 0.7]} color="#0A0708" rough={0.08} />
+          <Ball r={r * 0.115} seg={16} position={[-r * 0.17, r * 0.2, r * 0.99]} color="#FFFFFF" emissive="#FFFFFF" glow={1.4} cast={false} />
         </group>
         <group rotation={[0, 0, side * face.tilt]}>
           <group rotation={[lid, 0, 0]}>
-            <mesh geometry={geo(`lid${r}`, () => new THREE.SphereGeometry(r * 1.1, 44, 16, 0, Math.PI * 2, 0, Math.PI / 2))} castShadow>
+            <mesh geometry={geo(`lid${r}`, () => new THREE.SphereGeometry(r * 1.16, 44, 16, 0, Math.PI * 2, 0, Math.PI / 2))} castShadow>
               <meshStandardMaterial color={lidColor} roughness={0.35} side={THREE.DoubleSide} />
             </mesh>
           </group>

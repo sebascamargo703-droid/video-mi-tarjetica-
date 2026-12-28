@@ -83,7 +83,7 @@ const brilla = (t: number): Shot => {
         {at(car, <Person look={JULIAN} bust s={{ handL: WHEEL_L, handR: WHEEL_R, smile: 1, open: 0.5 }} />)}
         <Person look={LUZ} pos={[6.35, 0.06, -5.5]} yaw={0.42} s={{ handL: [0.46, 1.72 + Math.sin(t * 12) * 0.05, 0.12], handR: [-0.34, 0.95, 0.24], smile: 1, open: 0.5, headRoll: Math.sin(t * 6) * 0.08, blink: blink(t, 0.6) }} />
         <Bubbles t={t} center={[8, 0.2, -4.6]} spread={[5, 4.4, 4]} n={26} />
-        {([[7.2, 1.28, -2.5, 0, 0.3], [8.9, 1.16, -2.3, 0.12, 0.24], [8.7, 2.0, -3.9, 0.2, 0.34], [7.35, 1.95, -3.9, 0.32, 0.26], [8.0, 1.12, -2.2, 0.42, 0.2], [8.95, 1.6, -3.4, 0.54, 0.24]] as number[][]).map(([x, y, zz, d, s], i) => (
+        {([[7.15, 1.3, -2.5, 0, 0.38], [8.92, 1.2, -2.3, 0.12, 0.3], [8.7, 2.02, -3.9, 0.2, 0.44], [7.35, 1.97, -3.9, 0.32, 0.34], [8.0, 1.14, -2.2, 0.42, 0.24], [8.95, 1.6, -3.4, 0.54, 0.3]] as number[][]).map(([x, y, zz, d, s], i) => (
           <Sparkle key={i} p={[x, y, zz]} t={t} at={M.shine + d} size={s} />
         ))}
       </>
@@ -132,7 +132,7 @@ const dias = (t: number): Shot => {
     dirt: seg(k, 0.06, 1, EASE.soft),
     text: undefined,
     bounce: voiceAt(t) * 0.012,
-    face: face(t, { lid: lerp(lerp(0.1, 0.42, k), 0.56 + cn * 0.05, dead), tilt: lerp(0, -0.05, dead), smile: lerp(0.95, -0.35, seg(k, 0.1, 1, EASE.soft)), gaze: [lerp(look, -0.42, dead), lerp(0.2, 0.0, dead)] }),
+    face: face(t, { lid: lerp(lerp(0.1, 0.42, k), 0.49 + cn * 0.05, dead), tilt: lerp(0, -0.05, dead), smile: lerp(0.95, -0.35, seg(k, 0.1, 1, EASE.soft)), gaze: [lerp(look, -0.42, dead), lerp(0.2, 0.0, dead)] }),
     roll: -dead * 0.015 - cn * 0.02,
   });
   return {
@@ -199,7 +199,7 @@ const olvido = (t: number): Shot => {
 /* 7 ── Pasan cerca: la onda del lavadero los alcanza */
 const cerca = (t: number): Shot => {
   const k = seg(t, T.cerca, T.aviso + 0.1, (x) => x);
-  const x = lerp(-7.4, -0.4, k);
+  const x = lerp(-5.6, 0.2, k);
   const hit = pop(t, M.ring);
   const jump = Math.sin(Math.min(1, Math.max(0, (t - M.ring) / 0.36)) * Math.PI) * 0.16;
   const r = Math.max(0, (t - (M.ring - 0.85)) * 11.5);
@@ -278,8 +278,10 @@ const lavado = (t: number): Shot => {
   const cele = seg(t, M.premio - 0.35, M.premio + 0.35);
   const hop = t > M.premio ? Math.abs(Math.sin((t - M.premio) * 9)) * 0.09 * Math.exp(-(t - M.premio) * 0.8) : 0;
   const enjoy = foamIn * (1 - rinse);
+  const orbit = seg(t, T.lavado - 0.2, M.premio, (x) => lerp(x, EASE.soft(x), 0.5));
+  const punch = t > M.stamp ? Math.exp(-(t - M.stamp) * 7) : 0;
   return {
-    cam: { pos: add(lerp3([8.75, 1.55, -1.6], [8.3, 1.5, 0.5], cele), hand(t, 0.7)), target: lerp3([8, 1.12, -7.6], [7.95, 1.32, -7.6], cele), fov: 50, roll: lerp(-0.025, 0.012, cele) },
+    cam: { pos: add(lerp3([lerp(9.9, 7.0, orbit), 1.5, -1.75 + Math.abs(orbit - 0.5) * 0.35], [8.3, 1.5, 0.5], cele), hand(t, 0.7)), target: lerp3([8, 1.12, -7.6], [7.95, 1.32, -7.6], cele), fov: 50 - punch * 3.2, roll: lerp(-0.025, 0.012, cele) },
     focus: [8, 0, -7],
     indoor: true,
     brushes: seg(t, T.lavado - 0.3, T.lavado + 0.3) * (1 - seg(t, M.rinse - 0.25, M.rinse + 0.35)),
@@ -325,6 +327,11 @@ const cta = (t: number): Shot => {
   const ask = seg(t, L("tienes") - 0.1, L("tienes") + 0.2) * (1 - seg(t, E("tienes"), E("tienes") + 0.25));
   const down = seg(t, M.type - 0.1, M.type + 0.15) * (1 - plead);
   const puppy = (o: number): Partial<Face> => ({ lid: 0.05, tilt: 0.34 * plead, wide: 1 + 0.12 * plead, gaze: [-0.12, 0.35 + Math.sin(t * 3 + o) * 0.08], smile: -0.55 });
+  const wink = seg(t, M.honk + 0.56, M.honk + 0.64) * (1 - seg(t, M.honk + 0.92, M.honk + 1.02));
+  const honk = (i: number) => {
+    const s = t - M.honk - [0, 0.16, 0.3][i];
+    return s > 0 && s < 0.3 ? Math.sin((s / 0.3) * Math.PI) : 0;
+  };
   const hero = base(t, {
     pos: [7, 0, 1.5],
     yaw: EAST,
@@ -332,7 +339,8 @@ const cta = (t: number): Shot => {
     text: undefined,
     shine: 0.8,
     roll: ask * 0.03,
-    face: face(t, { lid: lerp(0.16, 0.06, plead), tilt: lerp(0.08 - ask * 0.12, 0.3, plead), smile: lerp(0.85, 0.3, plead), gaze: [-0.12, lerp(0, -0.75, down) + plead * 0.3], wide: 1 + 0.1 * plead }),
+    face: face(t, { lid: lerp(0.16, 0.06, plead), tilt: lerp(0.08 - ask * 0.12, 0.3, plead), smile: lerp(0.85, 0.3, plead) + wink * 0.6, gaze: [-0.12, lerp(0, -0.75, down) + plead * 0.3], wide: 1 + 0.1 * plead, wink }),
+    bounce: idle(t) + Math.sin(wink * Math.PI * 0.5) * 0.05,
   });
   return {
     cam: { pos: add(lerp3([14.7, 1.4, 2.5], [18.4, 5.5, 2.9], crane), hand(t, 0.7)), target: lerp3([8, 0.52, 1.5], [5.5, -0.02, 1.0], crane), fov: lerp(41, 42, crane), roll: lerp(0.02, 0, crane) },
@@ -343,7 +351,7 @@ const cta = (t: number): Shot => {
         {QUEUE.map((q, i) => {
           const a = seg(t, M.queue - 0.75 + i * 0.16, M.queue + 0.45 + i * 0.16, EASE.out);
           const x = lerp(q.x - 24, q.x, a);
-          return a > 0 ? at({ pos: [x, 0, q.z], yaw: EAST + q.yaw, dirt: 1, color: q.color, frontText: q.text, spin: x / 0.37, bounce: Math.sin(t * 41 + i) * 0.003, face: { ...face(t + i * 0.7, puppy(i)), open: 0 } }, null, q.text) : null;
+          return a > 0 ? at({ pos: [x, 0, q.z], yaw: EAST + q.yaw, dirt: 1, color: q.color, frontText: q.text, spin: x / 0.37, bounce: Math.sin(t * 41 + i) * 0.003 + honk(i) * 0.14, squash: -honk(i) * 0.05, face: { ...face(t + i * 0.7, puppy(i)), open: honk(i) } }, null, q.text) : null;
         })}
         {[0, 1, 2].map((i) => (
           <Sparkle key={i} p={[[9.1, 1.15, 0.9], [8.9, 0.75, 2.2], [7.6, 1.95, 1.6]][i] as V3} t={t} at={T.cta + 0.35 + i * 0.18} size={0.26} />

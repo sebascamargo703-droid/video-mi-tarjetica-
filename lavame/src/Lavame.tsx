@@ -46,7 +46,7 @@ export const Lavame: React.FC<{ mute?: boolean }> = ({ mute = false }) => {
   const inPhone = t >= T.aviso && t < T.vuelta;
   const phoneIn = pop(t, T.aviso, false) * (1 - seg(t, T.vuelta - 0.16, T.vuelta, EASE.in));
   const cardIn = pop(t, T.lavado + 0.5) * (1 - seg(t, M.premio - 0.32, M.premio - 0.08, EASE.in));
-  const capY = inPhone ? 226 : inCta ? 1258 : t >= T.quince && t < T.dias ? 1360 : 1420;
+  const capY = inPhone ? 226 : inCta ? 1258 : t >= T.quince && t < T.dias ? 1360 : 1446;
   return (
     <AbsoluteFill style={{ background: "#2A1B3A", overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `translateX(${whip * 190}px) scale(${1 + Math.abs(whip) * 0.42})`, filter: blur > 0.6 ? `blur(${blur}px)` : undefined }}>
@@ -58,7 +58,7 @@ export const Lavame: React.FC<{ mute?: boolean }> = ({ mute = false }) => {
 
       {t >= T.dias && t < T.olvido ? <DayCounter day={daysAt(t)} o={seg(t, T.dias + 0.08, T.dias + 0.2) * (1 - seg(t, T.olvido - 0.2, T.olvido - 0.05))} /> : null}
       {inPhone ? (
-        <div style={{ position: "absolute", left: (VIDEO.width - 700) / 2, top: 316, transformOrigin: "50% 0%", transform: `translateY(${(1 - phoneIn) * 1300}px) rotate(${(1 - phoneIn) * 14 - 1.2}deg) scale(0.93)` }}>
+        <div style={{ position: "absolute", left: (VIDEO.width - 700) / 2, top: 316, transformOrigin: "50% 0%", transform: `translateY(${(1 - phoneIn) * 1300}px) rotate(${(1 - phoneIn) * 14 - 1.2}deg) scale(${0.9 + 0.055 * seg(t, T.aviso, T.vuelta, EASE.soft)})` }}>
           <Phone t={t} at={M.notif} un={M.un} />
         </div>
       ) : null}

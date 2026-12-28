@@ -23,7 +23,7 @@ of = lambda i: [w for w in V["words"] if w["line"] == i]
 L = lambda i: of(i)[0]["s"]
 E = lambda i: of(i)[-1]["e"]
 W = lambda i, k: of(i)[k]["s"]
-T = dict(soy=L("soy") - 0.14, brilla=L("brillando") - 0.14, quince=L("quince") - 0.1, dias=E("quince") + 0.28, olvido=L("nosefue") - 0.2,
+T = dict(soy=L("soy") - 0.14, brilla=L("brillando") - 0.14, quince=L("quince") - 0.1, dias=E("quince") + 0.1, olvido=L("nosefue") - 0.2,
          cerca=L("cerca") - 0.15, aviso=L("sono") - 0.12, vuelta=L("vuelta") - 0.3, lavado=L("sello") - 0.35, cta=L("tienes") - 0.28)
 M = dict(shine=W("brillando", 7), counterEnd=L("comono") - 0.35, ring=E("cerca") - 0.55, notif=W("sono", 3), un=W("falta", 2), stamp=W("sello", 7),
          rinse=L("apps"), premio=L("premio"), tu=W("premio", 5), type=W("comenta", 1), sent=E("comenta") + 0.12, queue=L("nosotras") - 0.5)
@@ -414,6 +414,8 @@ def efectos():
         x.add(horn(ns, d), M["queue"] - 0.3 + a, 0.075, (-0.6, 0.6, 0.1)[i])
     for i, (a, ns) in enumerate([(0.0, (62, 66)), (0.16, (69, 73)), (0.3, (57, 61))]):
         x.add(horn(ns, 0.1), E("nosotras") + 0.42 + a, 0.07, (-0.6, 0.6, 0.1)[i])
+    w.add(ding(96, 0.8), E("nosotras") + 1.0, 0.15)  # pica el ojo
+    x.add(kick(), M["premio"], 0.4)
     out = x.b + room(w.b, 1.4, 0.3, 7000)
     save("efectos.mp3", np.tanh(out * 1.1)[: int(DUR * SR)], 0.8)
 

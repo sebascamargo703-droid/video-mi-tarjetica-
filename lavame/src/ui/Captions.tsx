@@ -37,7 +37,7 @@ const groups = phrases.flatMap(split);
 
 /** Subtítulos palabra por palabra, al ritmo de la voz. */
 export const Captions: React.FC<{ t: number; y: number; hide?: string[] }> = ({ t, y, hide = [] }) => {
-  const i = groups.findIndex((g, k) => t >= g[0].s - 0.05 && t < Math.min(groups[k + 1] ? groups[k + 1][0].s - 0.05 : Infinity, g[g.length - 1].e + 0.75));
+  const i = groups.findIndex((g, k) => t >= g[0].s - 0.05 && t < Math.min(groups[k + 1] ? groups[k + 1][0].s - 0.05 : Infinity, g[g.length - 1].e + 0.45));
   if (i < 0 || hide.includes(groups[i][0].line)) return null;
   const g = groups[i];
   return (

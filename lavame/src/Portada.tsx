@@ -13,7 +13,7 @@ export const Portada: React.FC = () => (
     <Stage cam={{ pos: [6.35, 1.6, 2.75], target: [1.0, 1.72, 1.56], fov: 46, roll: 0.045 }} focus={[1, 0, 1.5]} exposure={1.14}>
       <Sky />
       <City />
-      <Car s={{ pos: [0, 0, 1.5], yaw: Math.PI / 2, dirt: 1, frontText: "LÁVAME", text: "LÁVAME", face: { lid: 0.55, tilt: -0.05, gaze: [-0.3, 0.02], open: 0, smile: -0.5 } }} />
+      <Car s={{ pos: [0, 0, 1.5], yaw: Math.PI / 2, dirt: 1, frontText: "LÁVAME", text: "LÁVAME", face: { lid: 0.48, tilt: -0.05, gaze: [-0.3, 0.02], open: 0, smile: -0.5 } }} />
     </Stage>
     <AbsoluteFill style={{ background: `linear-gradient(180deg, ${COLORS.green} 0%, ${COLORS.green} 33%, rgba(14,82,68,0.86) 42%, rgba(14,82,68,0) 56%)` }} />
     <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(8,36,30,0.75) 0%, transparent 24%)" }} />

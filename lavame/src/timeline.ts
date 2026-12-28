@@ -29,7 +29,7 @@ export const T = {
   soy: L("soy") - 0.14,
   brilla: L("brillando") - 0.14,
   quince: L("quince") - 0.1,
-  dias: E("quince") + 0.28,
+  dias: E("quince") + 0.1,
   olvido: L("nosefue") - 0.2,
   cerca: L("cerca") - 0.15,
   aviso: L("sono") - 0.12,
@@ -53,6 +53,7 @@ export const M = {
   tu: W("premio", 5), // "tú"
   type: W("comenta", 1), // "TARJETICA"
   queue: L("nosotras") - 0.5,
+  honk: E("nosotras") + 0.42, // los tres pitan y luego ella pica el ojo
 } as const;
 
 export const cutsFoam = [T.brilla, T.lavado, T.cta];
