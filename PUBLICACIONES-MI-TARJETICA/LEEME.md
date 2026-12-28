@@ -32,6 +32,7 @@ Colores de marca: verde `#0E5244`, tinta `#1B1613`, papel `#F6F2EA`, menta `#69D
 | `26-carrusel-cual-se-llena-mas/` | Carrusel "¿Cuál tarjeta se llena más?": pregunta A o B y el propio carrusel es una tarjeta de sellos que se llena al deslizar. Dos estudios citados (19 % contra 34 %) + `caption.txt` | 7 × PNG 1080×1350 | Feed de Instagram (carrusel) |
 | `27-hablador-nomaad/` | Hablador de mostrador para NØMAAD: logo de neón, "Junta sellos y gana premios" y QR grande. **No imprimir todavía:** el QR que enviaron llegó dañado y no abre; falta el enlace completo | PNG + PDF A5 (300 ppp) y A4 con 2 por hoja | Imprimir y poner en el mostrador |
 | `28-video-lavame/` | Reel 3D "Lávame" para lavaderos, con voz paisa: la camioneta de Julián escribe LÁVAME sola y cuenta que él prometió volver en quince días y se le olvidó. Pasan cerca, llega el aviso, dan la vuelta y cae el sello 8. Cierra con una fila de carros suplicando y "Comenta TARJETICA". La voz necesita plan de pago antes de usarla como publicidad | MP4 1080×1920, 41 s + portada | Reels / TikTok |
+| `29-post-nomaad/` | Post que anuncia que NØMAAD ahora usa Mi Tarjetica: la frase escrita en neón con los dos logos sobre pared verde, y el celular servido en un plato con "+1 sello". Falta poner la cuenta de NØMAAD en el texto | PNG y JPG 1080×1350 + `caption.txt` | Feed de Instagram |
 | `06-carruseles-editoriales/` | 4 carruseles editoriales (verde #145B44 / blanco): cuánto vale un cliente, premios que funcionan, cartoncito vs. Mi Tarjetica, cómo funciona — cada uno con `caption.txt` | PNG 1080×1350 | Feed de Instagram (carrusel) |
 
 **En total:** 11 videos, 71 imágenes de carrusel (10 carruseles), 14 historias y 6 posts, más 8 historias de precios con su portada de destacada.
@@ -76,6 +77,7 @@ Todo se genera desde el proyecto `../mi-tarjetica-launch/` (Remotion):
 - Video Oficina (3D, TikTok): proyecto `../oficina/` → `npx remotion render Oficina out/oficina.mp4 --codec=h264 --crf=16 --gl=angle --timeout=300000` + `bash scripts/master-audio.sh out/oficina.mp4`
 - Video Boceto (boceto + 3D): proyecto `../boceto/` → `npx remotion render Boceto out/boceto.mp4 --codec=h264 --crf=18 --gl=angle --timeout=300000` + `bash scripts/master-audio.sh out/boceto.mp4`
 - Video Lávame (3D, lavaderos): proyecto `../lavame/` → `npx remotion render Lavame out/lavame.mp4 --codec=h264 --crf=17` + `bash scripts/master-audio.sh out/lavame.mp4 salida.mp4` (sin GPU: `--gl=swangle`)
+- Post NØMAAD: proyecto `../post-nomaad/` → `python escena/escena.py public/escena.png 1 180` (Blender) + `npx remotion still Post out/post-nomaad.png`
 - Video La silla vacía (3D, barbería): proyecto `../silla-vacia/` → `npx remotion render SillaVacia out/silla-vacia.mp4 --codec=h264 --crf=18` (en servidor sin GPU: `--gl=swangle`)
 - Carrusel La silla vacía: proyecto `../silla-vacia/` → `node scripts/render-carrusel.mjs` (sin GPU: `REMOTION_GL=swangle`)
 - Carrusel ¿Cuál se llena más?: proyecto `../carrusel-trucos/` → `node scripts/render.mjs`
