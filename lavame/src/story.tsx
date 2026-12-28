@@ -98,16 +98,24 @@ const quince = (t: number): Shot => {
   const out = pop(t, T.quince + 0.02);
   const car = base(t, { pos: [8, 0, -4.3], yaw: 0, dirt: 0, text: undefined, windowDown: true, shine: 0.6 });
   const mouth = says && t < E("quince") + 0.05 ? voiceAt(t) : 0.12;
+  // Se asoma doblándose desde la cintura, que se queda dentro del carro: el torso nunca atraviesa la puerta.
+  const lean = 0.1 + 0.36 * out;
+  const dx = 0.02 + 0.06 * out;
+  const waist = 0.76;
+  const up = 0.12;
+  const turn = 0.42;
+  const hand0 = lerp3([0.93, 1.13, -0.12], [1.17, 1.3, -0.34], thumb); // en medidas del carro
+  const reach = new THREE.Vector3(hand0[0] - DRIVER[0] - dx, hand0[1] - DRIVER[1] - up - waist, hand0[2] - DRIVER[2]).applyAxisAngle(new THREE.Vector3(0, 0, 1), lean).applyAxisAngle(new THREE.Vector3(0, 1, 0), -turn);
   return {
-    cam: { pos: add(lerp3([11.75, 1.78, -2.1], [11.2, 1.68, -2.45], seg(t, T.quince, T.dias, EASE.soft)), hand(t)), target: [8.78, 1.42, -4.42], fov: 38, roll: 0.03 },
+    cam: { pos: add(lerp3([11.75, 1.78, -2.1], [11.2, 1.68, -2.45], seg(t, T.quince, T.dias, EASE.soft)), hand(t)), target: [8.87, 1.42, -4.52], fov: 38, roll: 0.03 },
     focus: [8.5, 0, -4],
     indoor: true,
     nodes: (
       <>
         {at(
           car,
-          <group position={[0.14 + 0.3 * out, 0.02, 0]}>
-            <Person look={JULIAN} bust yaw={0.42} s={{ handL: [0.36, lerp(0.9, 1.3, thumb), 0.42], handR: [-0.3, 0.98, 0.3], thumb: "L", smile: 1, open: mouth, headYaw: 0.42, headRoll: -0.1 + Math.sin(t * 7) * 0.05 * (says ? 1 : 0.3), brow: 0.6, blink: blink(t, 2.2) }} />
+          <group position={[dx, up + waist, 0]} rotation={[0, 0, -lean]}>
+            <Person look={JULIAN} bust pos={[0, -waist, 0]} yaw={turn} s={{ handL: [reach.x, reach.y + waist, reach.z], handR: [-0.3, 0.98, 0.3], thumb: thumb > 0.1 ? "L" : undefined, smile: 1, open: mouth, headYaw: 0.42, headRoll: 0.26 * out + Math.sin(t * 7) * 0.05 * (says ? 1 : 0.3), brow: 0.6, blink: blink(t, 2.2) }} />
           </group>,
         )}
         <Bubbles t={t} center={[8.6, 0.3, -5.4]} spread={[5, 4, 2.4]} n={16} />
@@ -281,7 +289,7 @@ const lavado = (t: number): Shot => {
   const orbit = seg(t, T.lavado - 0.2, M.premio, (x) => lerp(x, EASE.soft(x), 0.5));
   const punch = t > M.stamp ? Math.exp(-(t - M.stamp) * 7) : 0;
   return {
-    cam: { pos: add(lerp3([lerp(9.9, 7.0, orbit), 1.5, -1.75 + Math.abs(orbit - 0.5) * 0.35], [8.3, 1.5, 0.5], cele), hand(t, 0.7)), target: lerp3([8, 1.12, -7.6], [7.95, 1.32, -7.6], cele), fov: 50 - punch * 3.2, roll: lerp(-0.025, 0.012, cele) },
+    cam: { pos: add(lerp3([lerp(9.9, 7.0, orbit), 1.5, -1.75 + Math.abs(orbit - 0.5) * 0.35], [8.14, 1.5, 0.5], cele), hand(t, 0.7)), target: lerp3([8, 1.12, -7.6], [7.78, 1.32, -7.6], cele), fov: 50 - punch * 3.2, roll: lerp(-0.025, 0.012, cele) },
     focus: [8, 0, -7],
     indoor: true,
     brushes: seg(t, T.lavado - 0.3, T.lavado + 0.3) * (1 - seg(t, M.rinse - 0.25, M.rinse + 0.35)),
@@ -304,7 +312,7 @@ const lavado = (t: number): Shot => {
         <Water t={t} on={seg(t, M.rinse - 0.3, M.rinse) * (1 - seg(t, M.premio - 0.4, M.premio - 0.1))} center={[SPOT[0], 0.2, SPOT[2] + 0.8]} />
         <Bubbles t={t} center={[8, 0.3, -6.4]} spread={[4.4, 3.8, 3]} n={24} />
         {t > M.premio - 0.4 ? (
-          <Person look={LUZ} pos={[lerp(5.2, 6.62, pop(t, M.premio - 0.35, false)), 0.06 + hop * 1.6, -5.75]} yaw={0.35} s={{ handL: [0.34, 1.86, 0.1], handR: [-0.34, 1.86, 0.1], smile: 1, open: 0.8, headRoll: Math.sin(t * 9) * 0.1 }} />
+          <Person look={LUZ} pos={[lerp(5.2, 6.8, pop(t, M.premio - 0.35, false)), 0.06 + hop * 1.6, -5.75]} yaw={0.35} s={{ handL: [0.34, 1.86, 0.1], handR: [-0.34, 1.86, 0.1], smile: 1, open: 0.8, headRoll: Math.sin(t * 9) * 0.1 }} />
         ) : null}
         <Confetti t={t} at={M.premio} origin={[8, 1.6, -5.9]} n={130} />
         {[0, 1, 2, 3].map((i) => (
@@ -319,7 +327,7 @@ const lavado = (t: number): Shot => {
 const QUEUE: { x: number; z: number; color: string; text: string; yaw: number }[] = [
   { x: 1.7, z: -1.15, color: "#F2B632", text: "YO TAMBIÉN", yaw: 0.1 },
   { x: -2.7, z: 1.9, color: "#E8604A", text: "AYUDA", yaw: 0.02 },
-  { x: -6.3, z: 0.3, color: "#6E8FD6", text: "LÁVAME", yaw: 0.05 },
+  { x: -6.3, z: 0.0, color: "#6E8FD6", text: "LÁVAME", yaw: 0.05 },
 ];
 const cta = (t: number): Shot => {
   const crane = seg(t, M.queue - 0.15, M.queue + 1.25);

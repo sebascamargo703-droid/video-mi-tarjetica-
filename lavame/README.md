@@ -12,7 +12,8 @@ npm install
 npx remotion studio                                                     # ver y editar
 npx remotion render Lavame out/lavame.mp4 --codec=h264 --crf=17         # sin GPU: agregar --gl=swangle
 npx remotion still Portada out/portada.png
-bash scripts/master-audio.sh out/lavame.mp4 salida.mp4                  # volumen final a -14 LUFS
+bash scripts/render-tramos.sh out/lavame.mp4                             # lo mismo en 3 tramos a la vez, para servidores sin GPU
+bash scripts/master-audio.sh out/lavame.mp4 salida.mp4                  # versión para publicar: -14 LUFS y color BT.709
 ```
 
 ## Qué editar

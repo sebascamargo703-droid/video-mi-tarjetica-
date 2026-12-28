@@ -2,10 +2,19 @@ import React from "react";
 import { COLORS, HIGHLIGHT, VIDEO } from "../constants";
 import { FONT } from "../fonts";
 import { pop } from "../motion";
-import { type Word, WORDS } from "../timeline";
+import { T, type Word, WORDS } from "../timeline";
 
 const clean = (s: string) => s.replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
 const HI = new Set(HIGHLIGHT.map(clean));
+
+/** Un renglón no debe terminar colgado en una de estas palabras. */
+const WEAK = new Set("y el la lo los las un una de del en es que se le te tu mi al por con para a".split(" "));
+/** Los subtítulos se van con su toma: ninguno se queda pegado en la siguiente. */
+const CUTS = Object.values(T);
+const leaves = (g: Word[]) => {
+  const e = g[g.length - 1].e;
+  return Math.min(e + 0.45, CUTS.find((c) => c > e - 0.05) ?? Infinity);
+};
 
 /** Grupos parejos (máx. 18 letras) que nunca mezclan dos frases ni dejan palabras sueltas. */
 const MAX = 18;
@@ -19,7 +28,7 @@ const split = (ws: Word[]): Word[][] => {
     for (let j = i - 1; j >= 0; j--) {
       const n = chars(ws.slice(j, i));
       if (n > MAX && i - j > 1) break;
-      const cost = best[j].cost + (MAX - n) ** 2 + 30;
+      const cost = best[j].cost + (MAX - n) ** 2 + 30 + (i < ws.length && WEAK.has(clean(ws[i - 1].w)) ? 60 : 0);
       if (cost < best[i].cost) best[i] = { cost, cut: j };
     }
   }
@@ -37,7 +46,7 @@ const groups = phrases.flatMap(split);
 
 /** Subtítulos palabra por palabra, al ritmo de la voz. */
 export const Captions: React.FC<{ t: number; y: number; hide?: string[] }> = ({ t, y, hide = [] }) => {
-  const i = groups.findIndex((g, k) => t >= g[0].s - 0.05 && t < Math.min(groups[k + 1] ? groups[k + 1][0].s - 0.05 : Infinity, g[g.length - 1].e + 0.45));
+  const i = groups.findIndex((g, k) => t >= g[0].s - 0.05 && t < Math.min(groups[k + 1] ? groups[k + 1][0].s - 0.05 : Infinity, leaves(g)));
   if (i < 0 || hide.includes(groups[i][0].line)) return null;
   const g = groups[i];
   return (
