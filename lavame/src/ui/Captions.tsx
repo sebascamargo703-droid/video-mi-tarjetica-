@@ -53,7 +53,7 @@ export const Captions: React.FC<{ t: number; y: number; hide?: string[] }> = ({ 
     <div style={{ position: "absolute", left: 60, width: VIDEO.width - 120, top: y, transform: "translateY(-50%)", display: "flex", whiteSpace: "nowrap", justifyContent: "center", columnGap: 30, rowGap: 0, fontFamily: FONT.text, fontWeight: 800, fontSize: Math.min(108, 108 * (15.9 / width(g))), lineHeight: 1.12, letterSpacing: "-0.035em" }}>
       {g.map((w, k) => {
         const p = pop(t, w.s - 0.05);
-        const hi = HI.has(clean(w.w));
+        const hi = HI.has(clean(w.w)) && w.line !== "tienes"; // ahí el "un" no es un número
         return (
           <span
             key={k}
