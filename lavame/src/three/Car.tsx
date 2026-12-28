@@ -245,7 +245,7 @@ const Eye: React.FC<{ side: number; face: Face; color: string; dirt: number }> =
   const lidColor = `#${new THREE.Color(color).lerp(new THREE.Color(COLORS.dust), dirt * 0.75).getHexString()}`;
   return (
     <group position={[side * 0.53, 0.83, 1.95]}>
-      <Cyl r={r * 1.19} h={0.07} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.01]} color="#20232B" rough={0.4} metal={0.4} />
+      <Cyl r={r * 1.19} h={0.07} seg={64} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.01]} color="#20232B" rough={0.4} metal={0.4} />
       <group scale={[1, 1, 0.52]}>
         <Ball r={r} seg={44} color="#FFFFFF" rough={0.18} emissive="#FFF4DC" glow={0.28} />
         <group rotation={[-gy * 4.2, gx * 4.2, 0]}>

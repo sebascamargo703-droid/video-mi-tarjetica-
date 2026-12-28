@@ -249,7 +249,7 @@ def musica():
     # 11. cierre
     cumbia(tr, T["cta"], M["queue"] + 0.1, ["F", "G"], 0.82, mel=False)
     for i, m in enumerate((72, 71, 69, 67)):  # carita triste
-        tr["ml"].add(marimba(m, 0.8), L("nosotras") + i * B * 0.62, 0.26)
+        tr["ml"].add(marimba(m, 0.8), W("nosotras", 1) + 0.12 + i * B * 0.5, 0.17)
     end = E("nosotras") + 0.18
     for m in (48, 60, 64, 67, 72, 76):
         tr["ml"].add(marimba(m + 12, 1.6), end, 0.2)
@@ -406,12 +406,12 @@ def efectos():
     for i in range(9):
         x.add(noise(0.035, 1500, 6500, 150), M["type"] - 0.05 + i * 0.62 / 9, 0.32, rng.uniform(-0.2, 0.2))
     x.add(whoosh(0.3), M["sent"] - 0.05, 0.2)
-    w.add(ding(88, 1.0), M["sent"], 0.17)
-    w.add(ding(93, 1.0), M["sent"] + 0.09, 0.15)
+    x.add(ding(88, 0.35) * np.linspace(1, 0, int(0.35 * SR)), M["sent"], 0.1)
+    x.add(ding(93, 0.3) * np.linspace(1, 0, int(0.3 * SR)), M["sent"] + 0.08, 0.09)
     # llega la fila: pitos de distintos tonos
-    x.add(engine(1.0, 60, 32), M["queue"] - 0.75, 0.09)
+    x.add(engine(0.8, 60, 32), M["queue"] - 0.75, 0.06)
     for i, (a, ns, d) in enumerate([(0.1, (62, 66), 0.11), (0.34, (69, 73), 0.09), (0.47, (57, 61), 0.16)]):
-        x.add(horn(ns, d), M["queue"] - 0.3 + a, 0.075, (-0.6, 0.6, 0.1)[i])
+        x.add(horn(ns, d), M["queue"] - 0.42 + a, 0.06, (-0.6, 0.6, 0.1)[i])
     for i, (a, ns) in enumerate([(0.0, (62, 66)), (0.16, (69, 73)), (0.3, (57, 61))]):
         x.add(horn(ns, 0.1), E("nosotras") + 0.42 + a, 0.07, (-0.6, 0.6, 0.1)[i])
     w.add(ding(96, 0.8), E("nosotras") + 1.0, 0.15)  # pica el ojo
