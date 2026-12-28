@@ -1,6 +1,8 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { COLORS, WORLD, type V3 } from "../constants";
+import { rand } from "../motion";
+import { andresAt, waveAt } from "../story";
 import { Box, Cyl, Glow, useDrawTexture, useReflect } from "./primitives";
 
 const { room, window: win, door } = WORLD;
@@ -142,5 +144,62 @@ export const WetGround: React.FC<{ door: number; interior: number; lamp: number 
         <Glow key={i} size={[4.6, 4.6]} position={[p[0], 0.007, p[2] - 0.7]} rotation={flat} color="#FFD9A0" map={pool} opacity={0.2} />
       ))}
     </group>
+  );
+};
+
+/**
+ * Onda de cercanía: el anillo menta que sale de la barbería por el piso mojado, alcanza a
+ * Andrés y lo enciende. Es la idea del producto hecha visible.
+ */
+export const ProximityWave: React.FC<{ T: number }> = ({ T }) => {
+  const { r, on, hit } = waveAt(T);
+  const a = andresAt(T).pos;
+  if (on <= 0 && hit < 0.02) return null;
+  const flat: V3 = [-Math.PI / 2, 0, 0];
+  const ring = (radius: number, w: number, o: number, y: number) =>
+    radius > 0.05 && o > 0.01 ? (
+      <mesh position={[WORLD.wave.center[0], y, WORLD.wave.center[2]]} rotation={flat} renderOrder={4}>
+        <ringGeometry args={[Math.max(0.001, radius - w), radius, 96]} />
+        <meshBasicMaterial color={COLORS.brandMint} transparent opacity={o} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} fog={false} side={THREE.DoubleSide} />
+      </mesh>
+    ) : null;
+  return (
+    <group>
+      {ring(r, 0.1, on, 0.03)}
+      {ring(r, 0.9, 0.2 * on, 0.026)}
+      {ring(r - 0.9, 0.05, 0.6 * on, 0.03)}
+      {ring(r - 1.8, 0.04, 0.35 * on, 0.03)}
+      {/* golpe: Andrés queda marcado */}
+      {hit > 0.02 ? (
+        <>
+          <mesh position={[a[0], 0.034, a[2]]} rotation={flat} renderOrder={4}>
+            <ringGeometry args={[0.42 + (1 - hit) * 0.5, 0.5 + (1 - hit) * 0.5, 64]} />
+            <meshBasicMaterial color={COLORS.brandMint} transparent opacity={Math.min(1, hit * 1.3)} depthWrite={false} toneMapped={false} fog={false} />
+          </mesh>
+          <pointLight position={[a[0], 0.5, a[2] + 0.5]} intensity={9 * hit} distance={3.5} color={COLORS.brandMint} />
+        </>
+      ) : null}
+    </group>
+  );
+};
+
+/** Llovizna: rayitas en una sola geometría (baratísimo de renderizar). */
+const DROPS = 420;
+export const Rain: React.FC<{ T: number }> = ({ T }) => {
+  const geo = useMemo(() => new THREE.BufferGeometry(), []);
+  const pos = new Float32Array(DROPS * 6);
+  for (let i = 0; i < DROPS; i++) {
+    const speed = 7.5 + rand(i + 900) * 3;
+    const y = 6 - ((rand(i) * 6 + T * speed) % 6);
+    const x = -7 + rand(i + 300) * 18;
+    const z = 0.35 + rand(i + 600) * 6.5;
+    pos.set([x, y, z, x + 0.025, y + 0.2 + rand(i + 1200) * 0.12, z], i * 6);
+  }
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.computeBoundingSphere();
+  return (
+    <lineSegments geometry={geo} frustumCulled={false}>
+      <lineBasicMaterial color="#A9BEF2" transparent opacity={0.34} depthWrite={false} toneMapped={false} />
+    </lineSegments>
   );
 };

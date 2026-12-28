@@ -19,6 +19,8 @@ export type AndresState = {
   phoneGlow: number; // brillo extra de la pantalla (notificación)
   seated: number; // 0 de pie → 1 sentado
   sitDrop: number; // pequeño rebote al sentarse
+  smile: number; // 0 serio → 1 sonríe
+  blink: number; // 0 ojos abiertos → 1 cerrados
 };
 
 const Z = WORLD.sidewalkZ;
@@ -53,13 +55,37 @@ const WALK_T = T_ENTER - M.walkBack;
 const ACC = 0.2;
 const V_BACK = (L1 + L2) / (WALK_T - ACC);
 
-export const andresAt = (T: number): AndresState => {
+/** Sillón: al encenderse la luz gira desde la penumbra hasta quedar de frente. */
+export const chairYawAt = (T: number) => (T < S.silla.from ? WORLD.chair.yaw : lerp(WORLD.chair.yaw + 1.55, WORLD.chair.yaw - 0.08, seg(T, S.silla.from - 0.1, S.silla.from + 1.25, EASE.out)));
+
+/** Onda de cercanía: radio en metros (0 = apagada) y golpe cuando toca a Andrés. */
+export const waveAt = (T: number) => {
+  const a = bodyAt(M.waveHit).pos;
+  const reach = Math.hypot(a[0] - WORLD.wave.center[0], a[2] - WORLD.wave.center[2]);
+  return {
+    r: T <= M.waveStart ? 0 : reach * Math.pow((T - M.waveStart) / (M.waveHit - M.waveStart), 0.82), // sale rápido y se va frenando
+    on: seg(T, M.waveStart, M.waveStart + 0.15, EASE.out) * (1 - seg(T, M.waveHit + 0.35, M.waveHit + 1.0, EASE.soft)),
+    hit: T < M.waveHit ? 0 : Math.exp(-(T - M.waveHit) * 3.2),
+  };
+};
+
+const blinkAt = (T: number) => {
+  const k = (T + 0.6) % 2.7;
+  return k < 0.16 ? Math.sin((k / 0.16) * Math.PI) : 0;
+};
+export const andresAt = (T: number): AndresState => ({
+  ...bodyAt(T),
+  blink: blinkAt(T),
+  smile: Math.max(0.55 * seg(T, M.notification + 0.5, M.notification + 1.2, EASE.out), seg(T, S.silla.from + 0.5, M.stamp + 0.3, EASE.out)),
+});
+
+const bodyAt = (T: number): Omit<AndresState, "smile" | "blink"> => {
   // 5–6 · sentado en la silla
   if (T >= S.silla.from) {
     const k = T - S.silla.from;
     return {
       pos: WORLD.chair.pos,
-      yaw: WORLD.chair.yaw,
+      yaw: chairYawAt(T),
       phase: 0,
       walk: 0,
       headYaw: Math.sin(T * 0.9) * 0.06,
@@ -140,7 +166,7 @@ export const lampAt = (T: number) => {
   const f = T - M.flicker;
   const flicker = f > 0 && f < 0.36 ? (f < 0.07 ? 0.15 : f < 0.14 ? 0.9 : f < 0.2 ? 0.25 : f < 0.27 ? 1 : 0.6) : 1;
   const full = seg(T, M.lightsUp, M.lightsUp + 1.3, EASE.out);
-  return (0.55 + 0.8 * full) * flicker;
+  return (0.62 + 0.38 * full) * flicker;
 };
 
 /** Luces generales de la barbería (0 apagadas → 1 encendidas). */
@@ -157,19 +183,21 @@ export const fogAt = (T: number) => {
 
 /** Desenfoque del 3D (px) para dar protagonismo a la capa 2D. */
 export const blurAt = (T: number) =>
-  9 * seg(T, M.phoneIn - 0.1, M.phoneIn + 0.5, EASE.out) * (1 - seg(T, M.phoneOut, M.phoneOut + 0.4, EASE.inOut)) +
-  14 * seg(T, S.cierre.from, S.cierre.from + 0.7, EASE.out);
+  12 * seg(T, M.phoneIn - 0.1, M.phoneIn + 0.5, EASE.out) * (1 - seg(T, M.phoneOut, M.phoneOut + 0.4, EASE.inOut)) +
+  16 * seg(T, S.cierre.from, S.cierre.from + 0.7, EASE.out);
 
 /** Oscurecimiento del 3D (0..1). */
 export const dimAt = (T: number) =>
   0.45 * seg(T, M.phoneIn - 0.1, M.phoneIn + 0.5, EASE.out) * (1 - seg(T, M.phoneOut, M.phoneOut + 0.4, EASE.inOut)) +
-  0.62 * seg(T, S.cierre.from, S.cierre.from + 0.7, EASE.out);
+  0.58 * seg(T, S.cierre.from, S.cierre.from + 0.7, EASE.out);
 
-/** Fundidos a negro: entrada del video y el corte corto entre las escenas 4 y 5. */
+/** Revelado (brillo): la noche se levanta un poco en el gancho y la calle; la silla llena queda natural. */
+export const gradeAt = (T: number) => (T >= S.silla.from ? 1.04 : lerp(1.42, 1.28, seg(T, S.calle.from, S.calle.from + 1.6, EASE.inOut)));
+
+/** Fundido corto a negro entre las escenas 4 y 5. */
 export const fadeAt = (T: number) => {
-  const intro = 1 - seg(T, 0, 0.45, EASE.soft);
   const cut = T < S.silla.from ? seg(T, M.fadeOut, S.silla.from, EASE.soft) : 1 - seg(T, S.silla.from, S.silla.from + 0.3, EASE.soft);
-  return Math.max(intro, cut);
+  return cut; // el video abre con imagen desde el primer cuadro: nada de entrar en negro
 };
 
 /* ───────────── Cámara ───────────── */

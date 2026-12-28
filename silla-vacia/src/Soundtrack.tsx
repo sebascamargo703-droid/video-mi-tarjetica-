@@ -7,6 +7,7 @@ import { AUDIO, MOMENTS as M, SCENES, VIDEO } from "./constants";
  *
  * Los archivos viven en /public:
  *   music.mp3         pista de fondo (22 s o más; se corta sola al final)
+ *   ambiente.mp3      lluvia, neón, tecleo, pasos, onda de cercanía y sillón, ya sincronizados
  *   notification.mp3  vibración + "ding" del aviso            → MOMENTS.notification
  *   door.mp3          puerta que se abre + campanita           → MOMENTS.doorOpen
  *   stamp.mp3         golpe del sello + brillo                 → MOMENTS.stamp
@@ -35,6 +36,8 @@ export const Soundtrack: React.FC = () => {
   return (
     <>
       {AUDIO.music.enabled ? <Audio src={staticFile(AUDIO.music.file)} volume={musicVolume} /> : null}
+
+      {AUDIO.ambience.enabled ? <Audio src={staticFile(AUDIO.ambience.file)} volume={AUDIO.ambience.volume} /> : null}
 
       {AUDIO.notification.enabled ? (
         <Sequence from={sec(AUDIO.notification.at)} durationInFrames={sec(2)} name="SFX · notificación">

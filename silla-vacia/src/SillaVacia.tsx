@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig } from "remotion";
 import { COLORS, SCENES } from "./constants";
 import { Soundtrack } from "./Soundtrack";
-import { andresAt, blurAt, cameraAt, dimAt, doorAt, fadeAt, fogAt, interiorAt, lampAt, type CamKey } from "./story";
+import { andresAt, blurAt, cameraAt, dimAt, doorAt, fadeAt, fogAt, gradeAt, interiorAt, lampAt, type CamKey } from "./story";
 import { Stage } from "./three/Stage";
 import { GANCHO_TAIL, Scene1Gancho, ganchoCam } from "./scenes/Scene1Gancho";
 import { Scene2Calle, calleCam } from "./scenes/Scene2Calle";
@@ -30,12 +30,23 @@ export const SillaVacia: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: COLORS.night }}>
       {/* mundo 3D (se desenfoca cuando la interfaz toma el protagonismo) */}
-      <AbsoluteFill style={blur > 0.05 ? { filter: `blur(${blur.toFixed(2)}px)`, transform: `scale(${1 + blur * 0.004})` } : undefined}>
+      <AbsoluteFill style={{ filter: `brightness(${gradeAt(T).toFixed(3)}) contrast(1.07) saturate(1.08)${blur > 0.05 ? ` blur(${blur.toFixed(2)}px)` : ""}`, transform: blur > 0.05 ? `scale(${1 + blur * 0.004})` : undefined }}>
         <Stage T={T} cam={cameraAt(CAMERA, T)} andres={andresAt(T)} lamp={lampAt(T)} interior={interiorAt(T)} door={doorAt(T)} fog={fogAt(T)} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: COLORS.night, opacity: dimAt(T) }} />
+      {/* oscurecido suave arriba, donde van los titulares */}
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(3,6,16,0.78) 0%, rgba(3,6,16,0.5) 24%, rgba(3,6,16,0) 46%)", opacity: T < SCENES.silla.from ? 1 : 0.25 }} />
       {/* viñeta cinematográfica */}
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 70% at 50% 48%, transparent 55%, rgba(2,4,10,0.6) 100%)" }} />
+
+      {/* grano de película */}
+      <svg width="100%" height="100%" style={{ position: "absolute", inset: 0, opacity: 0.08, mixBlendMode: "overlay" }}>
+        <filter id="grano">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={1} seed={frame % 24} />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#grano)" />
+      </svg>
 
       {/* capa 2D de cada escena */}
       <Sequence {...seq(SCENES.gancho, GANCHO_TAIL)} name="1 · Gancho">

@@ -5,7 +5,7 @@ import { EASE, pop, seg } from "../motion";
 import { LogoMark } from "./LogoMark";
 import { StampCard } from "./StampCard";
 
-export const PHONE = { w: 660, h: 1340 } as const;
+export const PHONE = { w: 760, h: 1540 } as const;
 
 /**
  * Celular en primer plano con la pantalla de bloqueo: hora, la notificación de
@@ -51,46 +51,48 @@ export const PhoneLock: React.FC<{ t: number }> = ({ t }) => {
         {/* brillo que sube con la notificación */}
         <div style={{ position: "absolute", inset: 0, background: `radial-gradient(circle at 50% 38%, rgba(255,178,90,${0.22 * Math.min(1, notif)}), transparent 60%)` }} />
         <div style={{ position: "absolute", left: "50%", top: 26, width: 170, height: 44, marginLeft: -85, borderRadius: 24, background: "#000" }} />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 120, textAlign: "center", color: "rgba(255,255,255,0.82)", fontSize: 34, fontWeight: 600 }}>{BUSINESS.date}</div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 158, textAlign: "center", color: COLORS.white, fontSize: 176, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1.1 }}>{BUSINESS.clock}</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 130, textAlign: "center", color: "rgba(255,255,255,0.82)", fontSize: 40, fontWeight: 600 }}>{BUSINESS.date}</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 172, textAlign: "center", color: COLORS.white, fontSize: 210, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1.1 }}>{BUSINESS.clock}</div>
 
+        {/* tarjeta de sellos: 9 de 10, el décimo pulsa */}
+        <div style={{ position: "absolute", left: 20, top: 872, transform: `translateY(${(1 - card) * 70}px)`, opacity: card }}>
+          <StampCard width={screenW - 40} t={t} filled={BUSINESS.stampsFilled} />
+        </div>
+        <div style={{ position: "absolute", left: "50%", bottom: 22, width: 220, height: 9, marginLeft: -110, borderRadius: 5, background: "rgba(255,255,255,0.75)" }} />
+      </div>
+      {/* la notificación se sale del celular para que se lea de una */}
         {/* notificación */}
         <div
           style={{
             position: "absolute",
-            left: 20,
-            right: 20,
-            top: 410,
-            padding: "22px 24px",
-            borderRadius: 40,
-            background: "rgba(246,248,255,0.94)",
-            boxShadow: `0 20px 50px rgba(0,0,0,0.45), 0 0 ${60 * buzz}px rgba(255,194,75,0.7)`,
+            left: -84,
+            right: -84,
+            top: 500,
+            padding: "34px 36px",
+            borderRadius: 54,
+            fontFamily: FONT.text,
+            background: "#F8FAFF",
+            boxShadow: `0 40px 100px rgba(0,0,0,0.6), 0 0 ${60 * buzz}px rgba(255,194,75,0.7)`,
             display: "flex",
-            gap: 20,
+            gap: 28,
             alignItems: "center",
             transform: `translateY(${(1 - notif) * -150}px) scale(${0.72 + 0.28 * notif})`,
             opacity: Math.min(1, notif * 1.6),
           }}
         >
-          <div style={{ width: 92, height: 92, flexShrink: 0, borderRadius: 24, background: `linear-gradient(160deg, #1D8A6E, ${COLORS.brandGreen})`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <LogoMark height={34} color={COLORS.white} />
+          <div style={{ width: 128, height: 128, flexShrink: 0, borderRadius: 33, background: `linear-gradient(160deg, #1D8A6E, ${COLORS.brandGreen})`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <LogoMark height={52} color={COLORS.white} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 23, fontWeight: 600, color: "#6B7084", letterSpacing: "0.03em" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 31, fontWeight: 600, color: "#6B7084", letterSpacing: "0.03em" }}>
               <span>{TEXTS.notifApp}</span>
               <span>{TEXTS.notifTime}</span>
             </div>
-            <div style={{ fontSize: 35, fontWeight: 800, color: "#10131F", letterSpacing: "-0.02em", marginTop: 4 }}>{TEXTS.notifTitle}</div>
-            <div style={{ fontSize: 31, fontWeight: 600, color: "#2A2F40", lineHeight: 1.22, marginTop: 4 }}>{TEXTS.notifBody}</div>
+            <div style={{ fontSize: 50, fontWeight: 800, color: "#10131F", letterSpacing: "-0.02em", marginTop: 4 }}>{TEXTS.notifTitle}</div>
+            <div style={{ fontSize: 45, fontWeight: 600, whiteSpace: "nowrap", color: "#2A2F40", lineHeight: 1.22, marginTop: 4 }}>{TEXTS.notifBody}</div>
           </div>
         </div>
 
-        {/* tarjeta de sellos: 9 de 10, el décimo pulsa */}
-        <div style={{ position: "absolute", left: 20, top: 660, transform: `translateY(${(1 - card) * 70}px)`, opacity: card }}>
-          <StampCard width={screenW - 40} t={t} filled={BUSINESS.stampsFilled} />
-        </div>
-        <div style={{ position: "absolute", left: "50%", bottom: 22, width: 220, height: 9, marginLeft: -110, borderRadius: 5, background: "rgba(255,255,255,0.75)" }} />
-      </div>
     </div>
   );
 };

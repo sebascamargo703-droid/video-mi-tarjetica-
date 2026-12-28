@@ -17,7 +17,7 @@ const SHIN = 0.42;
 
 export const Andres: React.FC<{ state: AndresState }> = ({ state }) => {
   const reflect = useReflect();
-  const { pos, yaw, phase, walk, headYaw, headPitch, phoneRaise, phoneGlow, seated, sitDrop } = state;
+  const { pos, yaw, phase, walk, headYaw, headPitch, phoneRaise, phoneGlow, seated, sitDrop, smile, blink } = state;
   const sw = Math.sin(phase) * 0.6 * walk;
   const bob = Math.abs(Math.cos(phase)) * 0.035 * walk;
   const hipY = lerp(HIP + bob, SEAT_TOP + 0.09 + sitDrop, seated);
@@ -90,10 +90,15 @@ export const Andres: React.FC<{ state: AndresState }> = ({ state }) => {
             <Box size={[0.24, 0.11, 0.25]} radius={0.04} position={[0, 0.265, -0.005]} color={COLORS.hair} rough={0.95} cast={false} />
             <Box size={[0.245, 0.17, 0.09]} position={[0, 0.17, -0.085]} color={COLORS.hair} rough={0.95} cast={false} />
             {/* ojos y cejas */}
-            <Box size={[0.03, 0.035, 0.01]} position={[-0.055, 0.15, 0.126]} color="#15110E" cast={false} />
-            <Box size={[0.03, 0.035, 0.01]} position={[0.055, 0.15, 0.126]} color="#15110E" cast={false} />
-            <Box size={[0.05, 0.012, 0.01]} position={[-0.055, 0.185, 0.126]} color={COLORS.hair} cast={false} />
-            <Box size={[0.05, 0.012, 0.01]} position={[0.055, 0.185, 0.126]} color={COLORS.hair} cast={false} />
+            <Box size={[0.03, 0.035, 0.01]} scale={[1, 1 - 0.85 * blink, 1]} position={[-0.055, 0.15, 0.126]} color="#15110E" cast={false} />
+            <Box size={[0.03, 0.035, 0.01]} scale={[1, 1 - 0.85 * blink, 1]} position={[0.055, 0.15, 0.126]} color="#15110E" cast={false} />
+            <Box size={[0.05, 0.012, 0.01]} rotation={[0, 0, 0.2 * smile]} position={[-0.055, 0.185 + 0.012 * smile, 0.126]} color={COLORS.hair} cast={false} />
+            <Box size={[0.05, 0.012, 0.01]} rotation={[0, 0, -0.2 * smile]} position={[0.055, 0.185 + 0.012 * smile, 0.126]} color={COLORS.hair} cast={false} />
+            {/* boca: recta cuando está serio, se curva y se ensancha al sonreír */}
+            <Box size={[0.05, 0.012, 0.01]} scale={[1 + 0.35 * smile, 1, 1]} position={[0, 0.062, 0.126]} color="#5A2A1C" cast={false} />
+            {[-1, 1].map((s) => (
+              <Box key={s} size={[0.026, 0.012, 0.01]} position={[s * (0.026 + 0.016 * smile), 0.062 + 0.009 * smile, 0.126]} rotation={[0, 0, s * 0.75 * smile]} color="#5A2A1C" cast={false} />
+            ))}
             {/* audífonos de diadema */}
             <mesh position={[0, 0.16, 0]} rotation={[0, 0, 0]}>
               <torusGeometry args={[0.145, 0.016, 6, 14, Math.PI]} />

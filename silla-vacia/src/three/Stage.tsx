@@ -3,12 +3,12 @@ import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { COLORS, VIDEO } from "../constants";
+import { COLORS, SCENES, VIDEO } from "../constants";
 import type { AndresState, Cam } from "../story";
 import { Andres } from "./Andres";
 import { Facade, Interior } from "./Barbershop";
 import { ReflectCtx } from "./primitives";
-import { StreetLights, StreetProps, WetGround } from "./Street";
+import { ProximityWave, Rain, StreetLights, StreetProps, WetGround } from "./Street";
 
 /** Coloca la cámara en cada cuadro (todo sale del frame actual, nada de useFrame). */
 const Rig: React.FC<{ cam: Cam }> = ({ cam }) => {
@@ -75,19 +75,31 @@ export const Stage: React.FC<WorldState> = ({ T, width = VIDEO.width, height = V
     <directionalLight position={[-6, 10, 8]} intensity={0.32} color={COLORS.moon} />
 
     <Interior lamp={lamp} interior={interior} T={T} />
-    <Facade door={door} lamp={lamp} interior={interior} T={T} />
-    <StreetProps T={T} />
-    <StreetLights door={door} interior={interior} />
     <Andres state={andres} />
-    <WetGround door={door} interior={interior} lamp={lamp} />
-
-    {/* reflejo en el piso mojado */}
-    <ReflectCtx.Provider value={true}>
-      <group scale={[1, -1, 1]}>
+    {/* desde que la silla se llena la cámara mira solo hacia adentro: la calle no se dibuja */}
+    {T >= SCENES.silla.from ? (
+      <>
+        {/* la barbería se enciende: relleno cálido parejo para que se vea a Andrés, no solo su silueta */}
+        <hemisphereLight args={["#FFE6C6", "#6A4C38", 2.5 * interior]} />
+        <pointLight position={[1.5, 2.3, -0.3]} intensity={13 * interior} distance={9} decay={1.5} color={COLORS.warm} />
+      </>
+    ) : (
+      <>
         <Facade door={door} lamp={lamp} interior={interior} T={T} />
         <StreetProps T={T} />
-        {andres.pos[2] > -0.3 ? <Andres state={andres} /> : null}
-      </group>
-    </ReflectCtx.Provider>
+        <StreetLights door={door} interior={interior} />
+        <WetGround door={door} interior={interior} lamp={lamp} />
+        <ProximityWave T={T} />
+        <Rain T={T} />
+        {/* reflejo en el piso mojado */}
+        <ReflectCtx.Provider value={true}>
+          <group scale={[1, -1, 1]}>
+            <Facade door={door} lamp={lamp} interior={interior} T={T} />
+            <StreetProps T={T} />
+            {andres.pos[2] > -0.3 ? <Andres state={andres} /> : null}
+          </group>
+        </ReflectCtx.Provider>
+      </>
+    )}
   </ThreeCanvas>
 );

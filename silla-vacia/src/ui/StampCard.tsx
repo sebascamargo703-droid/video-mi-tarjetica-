@@ -25,9 +25,11 @@ const StampIcon: React.FC<{ size: number; color: string }> = ({ size, color }) =
   );
 };
 
-/** Mini poste de barbero para el encabezado de la tarjeta. */
-const PoleBadge: React.FC<{ size: number }> = ({ size }) => (
-  <div style={{ width: size, height: size, borderRadius: size * 0.26, background: COLORS.leather, display: "flex", alignItems: "center", justifyContent: "center", fontSize: size * 0.56, lineHeight: 1 }}>{BUSINESS.emoji}</div>
+/** Insignia del negocio para el encabezado: usa el mismo ícono del sello (los emojis van solo en la notificación). */
+const Badge: React.FC<{ size: number }> = ({ size }) => (
+  <div style={{ width: size, height: size, borderRadius: size * 0.26, background: COLORS.leather, display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <StampIcon size={size * 0.6} color={COLORS.white} />
+  </div>
 );
 
 /**
@@ -63,7 +65,7 @@ export const StampCard: React.FC<{ width: number; t: number; filled: number; sta
     >
       {/* encabezado */}
       <div style={{ display: "flex", alignItems: "center", gap: width * 0.03 }}>
-        <PoleBadge size={width * 0.115} />
+        <Badge size={width * 0.115} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: width * 0.052, fontWeight: 800, color: COLORS.white, letterSpacing: "-0.02em", lineHeight: 1.1, whiteSpace: "nowrap" }}>{BUSINESS.name}</div>
           <div style={{ fontSize: width * 0.036, fontWeight: 600, color: COLORS.textSoft, marginTop: width * 0.006 }}>{TEXTS.cardSubtitle}</div>
@@ -166,7 +168,7 @@ export const StampCard: React.FC<{ width: number; t: number; filled: number; sta
       </div>
 
       {/* pie */}
-      <div style={{ marginTop: pad * 0.85, fontSize: width * 0.038, fontWeight: 600, color: stamped ? COLORS.gold : COLORS.textSoft, textAlign: "center" }}>🎁 {stamped ? `¡${BUSINESS.reward}!` : BUSINESS.rewardFooter}</div>
+      <div style={{ marginTop: pad * 0.85, fontSize: width * 0.038, fontWeight: 600, color: stamped ? COLORS.gold : COLORS.textSoft, textAlign: "center" }}>{stamped ? BUSINESS.rewardDone : BUSINESS.rewardFooter}</div>
     </div>
   );
 };

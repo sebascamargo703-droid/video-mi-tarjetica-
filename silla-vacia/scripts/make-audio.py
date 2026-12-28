@@ -1,14 +1,14 @@
-"""Audio de relleno para "La silla vacía" (síntesis propia con numpy, sin samples ni derechos de autor).
+"""Audio de "La silla vacía": síntesis propia con numpy, sin samples ni derechos de autor.
 
-Genera en /public:
-  music.mp3         22 s · noche lo-fi en La menor que se abre a mayor cuando Andrés vuelve
-  notification.mp3  vibración doble + "ding"
-  door.mp3          pestillo + puerta + campanita
+Genera en /public (todo en estéreo, con la misma reverberación de cuarto):
+  music.mp3         22 s. Noche en La menor, casi quieta; se abre a La mayor cuando la silla se llena
+  ambiente.mp3      22 s. Lluvia, zumbido del neón, tecleo, parpadeo, pasos, onda de cercanía, sillón
+  notification.mp3  vibración doble + aviso
+  door.mp3          pestillo, puerta y campanita
   stamp.mp3         golpe del sello + destello
 
-Los tiempos de la música salen de SCENES / MOMENTS en src/constants.ts, así que
-si cambias el ritmo del video basta con volver a correr:  python3 scripts/make-audio.py
-Requiere numpy y ffmpeg en el PATH. Puedes reemplazar cualquier archivo por uno tuyo.
+Los tiempos salen de src/constants.ts: si cambias el ritmo, vuelve a correr  python3 scripts/make-audio.py
+Requiere numpy y ffmpeg. Puedes reemplazar cualquier archivo por uno tuyo con el mismo nombre.
 """
 import re
 import subprocess
@@ -22,182 +22,231 @@ ROOT = Path(__file__).resolve().parent.parent
 SR = 44100
 src = (ROOT / "src" / "constants.ts").read_text()
 DUR = float(re.search(r"durationSec:\s*([\d.]+)", src).group(1))
-SC = {m.group(1): (float(m.group(2)), float(m.group(3))) for m in re.finditer(r"(\w+):\s*\{\s*from:\s*([\d.]+),\s*to:\s*([\d.]+)\s*\}", src)}
-MO = {k: float(v) for k, v in re.findall(r"^\s*(\w+):\s*([\d.]+),\s*(?://.*)?$", src.split("export const MOMENTS")[1].split("} as const")[0], re.M)}
+SC = {m[1]: (float(m[2]), float(m[3])) for m in re.finditer(r"(\w+):\s*\{\s*from:\s*([\d.]+),\s*to:\s*([\d.]+)\s*\}", src)}
+MO = {k: float(v) for k, v in re.findall(r"^\s*(\w+):\s*(-?[\d.]+),", src.split("export const MOMENTS")[1].split("} as const")[0], re.M)}
+TX = dict(re.findall(r'(hook[12]):\s*"([^"]*)"', src))
 rng = np.random.default_rng(11)
+tm = lambda n: np.arange(n) / SR
+hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)
 
 
-def hz(m):
-    return 440.0 * 2 ** ((m - 69) / 12)
+def filt(x, lo=None, hi=None):
+    """Pasabanda suave en frecuencia."""
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    g = np.ones_like(f)
+    if hi:
+        g *= 1 / (1 + (f / hi) ** 4)
+    if lo:
+        g *= 1 - 1 / (1 + (f / lo) ** 4)
+    return np.fft.irfft(X * g, len(x))
 
 
-def tone(n):
-    return np.arange(n) / SR
+def room(x, secs=1.6, wet=0.25, dark=4200):
+    """Reverberación por convolución con ruido que decae (distinto en cada oído)."""
+    x = np.asarray(x, float)
+    n = int(secs * SR)
+    out = []
+    for ch in range(2):
+        r = np.random.default_rng(90 + ch)
+        ir = filt(r.standard_normal(n) * np.exp(-tm(n) * 5.2 / secs), 180, dark)
+        ir /= np.sqrt((ir**2).sum())
+        s = x if x.ndim == 1 else x[:, ch]
+        L = len(s) + n
+        y = np.fft.irfft(np.fft.rfft(s, L) * np.fft.rfft(ir, L), L)[: len(s)]
+        out.append(s * (1 - wet * 0.4) + y * wet)
+    return np.stack(out, 1)
 
 
-def pad(notes, dur, attack=1.2, release=1.5, bright=0.0):
-    n = int(dur * SR)
-    t = tone(n)
-    s = np.zeros(n)
-    for m in notes:
-        for d in (-0.004, 0.0, 0.004):
-            f = hz(m) * (1 + d)
-            s += np.sin(2 * np.pi * f * t + rng.random() * 6) + bright * 0.3 * np.sin(4 * np.pi * f * t)
-    env = np.minimum(1, t / attack) * np.minimum(1, (dur - t) / release)
-    return s * env / (len(notes) * 3)
+class Track:
+    def __init__(self, secs):
+        self.b = np.zeros((int(secs * SR), 2))
+
+    def add(self, s, at, g=1.0, pan=0.0):
+        i = int(at * SR)
+        s = np.asarray(s, float)
+        if i < 0:
+            s, i = s[-i:], 0
+        s = s[: max(0, len(self.b) - i)]
+        if not len(s):
+            return
+        if s.ndim == 1:
+            a = (pan + 1) * np.pi / 4
+            s = np.stack([s * np.cos(a), s * np.sin(a)], 1) * 1.35
+        self.b[i : i + len(s)] += s * g
 
 
-def keys(m, dur=2.2, bright=0.5):
-    n = int(dur * SR)
-    t = tone(n)
-    f = hz(m)
-    s = np.sin(2 * np.pi * f * t) + bright * 0.4 * np.sin(4 * np.pi * f * t) * np.exp(-t * 4) + bright * 0.15 * np.sin(6 * np.pi * f * t) * np.exp(-t * 7)
-    return s * np.minimum(1, t / 0.006) * np.exp(-t * 2.4)
-
-
-def kick(soft=True):
-    n = int(0.4 * SR)
-    t = tone(n)
-    f = 42 + (60 if soft else 100) * np.exp(-t * 26)
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 8)
-
-
-def noise_sweep(dur, up=True, lo=0.01, hi=0.3):
-    n = int(dur * SR)
-    x = rng.standard_normal(n)
-    y = np.zeros(n)
-    lp = 0.0
-    for i in range(n):
-        k = i / n if up else 1 - i / n
-        a = lo + (hi - lo) * k * k
-        lp += a * (x[i] - lp)
-        y[i] = lp
-    return y
-
-
-def echo(x, delay=0.33, fb=0.38, taps=4):
-    y = x.copy()
-    d = int(delay * SR)
-    for k in range(1, taps + 1):
-        if k * d >= len(x):
-            break
-        y[k * d :] += x[: len(x) - k * d] * fb**k
-    return y
-
-
-def save(name, sig, peak=0.9):
-    sig = np.asarray(sig, dtype=float)
-    sig = sig / max(1e-9, np.abs(sig).max()) * peak
-    pcm = (np.clip(sig, -1, 1) * 32767).astype(np.int16)
-    if pcm.ndim == 1:
-        pcm = np.stack([pcm, pcm], axis=1)
+def save(name, s, peak):
+    s = s / max(1e-9, np.abs(s).max()) * peak
     with tempfile.TemporaryDirectory() as d:
         w = Path(d) / "a.wav"
         with wave.open(str(w), "wb") as f:
-            f.setnchannels(2)
-            f.setsampwidth(2)
-            f.setframerate(SR)
-            f.writeframes(pcm.tobytes())
+            f.setnchannels(2), f.setsampwidth(2), f.setframerate(SR)
+            f.writeframes((np.clip(s, -1, 1) * 32767).astype(np.int16).tobytes())
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(w), "-b:a", "192k", str(ROOT / "public" / name)], check=True)
-    print("✓ public/" + name, f"{len(sig) / SR:.1f} s")
+    print("✓", name, f"{len(s) / SR:.1f} s")
 
 
-# ───────────── música ─────────────
-N = int(DUR * SR)
-mus = np.zeros(N)
+# ── instrumentos ──
+def pad(notes, dur, att=1.5, rel=1.5, bright=900):
+    n = int(dur * SR)
+    t = tm(n)
+    out = np.zeros((n, 2))
+    for m in notes:
+        for d in (-0.0035, 0.0028, 0.0008):
+            ph = rng.random() * 6.28
+            w = sum(np.sin(2 * np.pi * hz(m) * (1 + d) * k * t + ph * k) / k**1.4 for k in (1, 2, 3, 4, 5))
+            p = rng.uniform(0.3, 0.7)
+            out += np.stack([w * p, w * (1 - p)], 1)
+    out = np.stack([filt(out[:, c], 60, bright) for c in (0, 1)], 1)
+    return out * (np.minimum(1, t / att) * np.minimum(1, (dur - t) / rel))[:, None] / (len(notes) * 2)
 
 
-def add(sig, at, gain=1.0):
-    i = int(at * SR)
-    if i >= N or i < 0:
-        return
-    sig = sig[: N - i]
-    mus[i : i + len(sig)] += sig * gain
+def felt(m, dur=3.0, vel=1.0):
+    """Piano de fieltro: ataque blando y armónicos que se apagan primero."""
+    n = int(dur * SR)
+    t = tm(n)
+    f = hz(m)
+    s = sum(a * np.sin(2 * np.pi * f * k * (1 + 0.0004 * k * k) * t) * np.exp(-t * (1.1 + 0.9 * k)) for k, a in ((1, 1), (2, 0.42 * vel), (3, 0.2 * vel), (4, 0.1 * vel), (6, 0.04 * vel)))
+    thud = filt(rng.standard_normal(n) * np.exp(-t * 90), 100, 900) * 0.5
+    return (s + thud) * np.minimum(1, t / 0.008)
 
 
-T_CALLE, T_AVISO, T_VUELTA, T_SILLA, T_CIERRE = SC["calle"][0], SC["aviso"][0], SC["vuelta"][0], SC["silla"][0], SC["cierre"][0]
-BEAT = 60 / 80  # 80 BPM
+def sub(dur, f0, f1, dec):
+    t = tm(int(dur * SR))
+    return np.sin(2 * np.pi * np.cumsum(f1 + (f0 - f1) * np.exp(-t * 22)) / SR) * np.exp(-t * dec)
 
-# noche: bajo sostenido en La menor y notas sueltas de piano con eco
-add(pad([33, 45, 52], T_SILLA + 0.8, attack=1.5, release=1.6), 0, 0.5)
-add(pad([57, 60, 64], T_VUELTA - T_CALLE + 1.5, attack=2.5, release=2.0), T_CALLE - 0.5, 0.22)
-melody = [(0.4, 69), (1.9, 72), (3.4, 76), (4.9, 74), (6.4, 72), (7.9, 69), (9.4 + 0.6, 76), (11.2, 77), (12.7, 76), (14.2, 72)]
-for at, m in melody:
-    if at < T_SILLA - 0.6:
-        add(echo(keys(m, 2.4, 0.45)), at, 0.26)
-# pulso suave que entra en la calle y crece hacia la vuelta
-t = T_CALLE + 0.5
-while t < T_SILLA - 0.1:
-    g = 0.16 + 0.24 * min(1, max(0, (t - T_CALLE) / (T_SILLA - T_CALLE)))
-    add(kick(), t, g)
-    if t > T_VUELTA:
-        add(kick(), t + BEAT / 2, g * 0.6)
-    t += BEAT
-# arpegio en la vuelta + subida hacia el momento en que entra
-arp = [57, 64, 69, 72, 76, 72, 69, 64]
-t, i = T_VUELTA + 0.4, 0
-while t < T_SILLA - 0.3:
-    add(keys(arp[i % len(arp)] + 12, 0.7, 0.8), t, 0.12 + 0.1 * (t - T_VUELTA) / (T_SILLA - T_VUELTA))
-    t += BEAT / 2
-    i += 1
-add(noise_sweep(1.6, True) * np.linspace(0, 1, int(1.6 * SR)) ** 2, T_SILLA - 1.6, 0.5)
-# la silla se llena: acorde mayor cálido (La mayor) que florece, con brillo
-add(pad([45, 57, 61, 64, 69], DUR - T_SILLA + 0.2, attack=0.5, release=1.6, bright=0.6), T_SILLA, 0.85)
-add(pad([73, 76, 81], DUR - T_SILLA, attack=1.4, release=1.8, bright=0.4), T_SILLA + 0.2, 0.3)
-for k, m in enumerate([69, 73, 76, 81, 85]):
-    add(echo(keys(m, 2.0, 0.9), 0.25, 0.4), T_SILLA + 0.1 + k * 0.14, 0.2)
-t = T_SILLA
-while t < T_CIERRE + 1.2:
-    add(kick(), t, 0.3)
-    t += BEAT
-for at, m in [(T_CIERRE + 0.3, 81), (T_CIERRE + 1.0, 85), (T_CIERRE + 1.7, 88)]:
-    add(echo(keys(m, 2.2, 0.7)), at, 0.16)
-tt = tone(N)
-mus *= np.minimum(1, tt / 0.4) * np.minimum(1, (DUR - tt) / 1.0)
-save("music.mp3", mus, 0.85)
 
-# ───────────── notificación: dos vibraciones + ding ─────────────
-n = int(1.5 * SR)
-s = np.zeros(n)
-for at in (0.0, 0.2):
-    m = int(0.13 * SR)
-    t = tone(m)
-    buzz = np.sign(np.sin(2 * np.pi * 150 * t)) * 0.5 + np.sin(2 * np.pi * 75 * t)
-    i = int(at * SR)
-    s[i : i + m] += buzz * np.minimum(1, t / 0.01) * np.minimum(1, (0.13 - t) / 0.02) * 0.5
-for at, m_ in ((0.04, 88), (0.19, 93)):
-    k = keys(m_, 1.2, 0.9)
-    i = int(at * SR)
-    s[i : i + len(k)] += k[: n - i] * 0.9
-save("notification.mp3", s)
+def noise(dur, lo, hi, shape):
+    n = int(dur * SR)
+    return filt(rng.standard_normal(n), lo, hi) * shape(np.linspace(0, 1, n))
 
-# ───────────── puerta: pestillo + bisagra + campanita ─────────────
-n = int(1.8 * SR)
-s = np.zeros(n)
-click = rng.standard_normal(int(0.03 * SR)) * np.exp(-tone(int(0.03 * SR)) * 180)
-s[: len(click)] += click * 0.9
-m = int(0.7 * SR)
-t = tone(m)
-creak = np.sin(2 * np.pi * np.cumsum(180 + 90 * np.sin(2 * np.pi * 3 * t) + 60 * t) / SR) * 0.12 + noise_sweep(0.7, True, 0.02, 0.12)[:m] * 0.5
-i = int(0.06 * SR)
-s[i : i + m] += creak * np.sin(np.pi * t / 0.7) ** 2 * 0.6
-for at, mm in ((0.42, 96), (0.52, 100), (0.66, 96)):
-    k = keys(mm, 1.0, 1.0)
-    i = int(at * SR)
-    s[i : i + len(k)] += k[: n - i] * 0.35
-save("door.mp3", s)
 
-# ───────────── sello: golpe + destello ─────────────
-n = int(1.5 * SR)
-s = np.zeros(n)
-m = int(0.35 * SR)
-t = tone(m)
-thump = np.sin(2 * np.pi * np.cumsum(55 + 130 * np.exp(-t * 30)) / SR) * np.exp(-t * 10)
-s[:m] += thump
-tick = rng.standard_normal(int(0.02 * SR)) * np.exp(-tone(int(0.02 * SR)) * 250)
-s[: len(tick)] += tick * 0.6
-for k, mm in enumerate((84, 88, 91, 96, 100)):
-    kk = keys(mm, 1.0, 1.0)
-    i = int((0.07 + k * 0.055) * SR)
-    s[i : i + len(kk)] += kk[: n - i] * 0.3
-save("stamp.mp3", s)
+CA, AV, VU, SI, CI = SC["calle"][0], SC["aviso"][0], SC["vuelta"][0], SC["silla"][0], SC["cierre"][0]
+
+# ════════ MÚSICA ════════
+mu = Track(DUR)
+mu.add(pad([33, 45], SI + 0.4, 0.3, 0.6, 420), 0, 0.9)  # bajo de la noche
+mu.add(pad([57, 60, 64], CA + 2.2, 0.8, 1.8, 700), 0, 0.33)
+mu.add(pad([53, 57, 60, 64], AV - CA + 1.2, 1.6, 1.4, 800), CA + 0.6, 0.36)  # Fa: se abre la calle
+mu.add(pad([50, 57, 62, 65], VU - AV + 0.6, 1.0, 0.8, 900), AV + 0.5, 0.36)  # Re menor: el aviso
+mu.add(pad([52, 56, 59, 64, 68], SI - VU + 0.1, 1.2, 0.25, 1500), VU + 0.2, 0.5)  # Mi mayor: tensión que pide resolver
+for at, m, v in [(0.02, 69, 1), (0.95, 72, 0.7), (1.5, 76, 0.9), (2.6, 71, 0.7), (4.2, 77, 0.8), (5.3, 72, 0.7), (6.4, 76, 0.8), (7.4, 69, 0.7), (9.75, 74, 1), (10.35, 77, 0.9), (11.0, 81, 0.9)]:
+    mu.add(felt(m, 3.2, v), at, 0.3 * v, 0.25 if m % 2 else -0.25)
+# pulso: entra con los pasos de Andrés y crece cuando se devuelve
+bt = 60 / 92
+t = MO["turn"]
+k = 0
+while t < SI - 0.05:
+    p = (t - MO["turn"]) / (SI - MO["turn"])
+    mu.add(sub(0.45, 95, 46, 8), t, 0.35 + 0.45 * p)
+    mu.add(felt([64, 68, 71, 76, 80, 76, 71, 68][k % 8] + 12 * (p > 0.6), 0.9, 1), t, 0.12 + 0.14 * p, -0.35)
+    mu.add(felt([71, 76, 80, 83][k % 4], 0.9, 1), t + bt / 2, 0.1 + 0.12 * p, 0.35)
+    t += bt
+    k += 1
+mu.add(noise(1.7, 400, 7000, lambda x: x**3), SI - 1.7, 0.6)  # respiración antes del golpe
+# la silla se llena: La mayor completo
+mu.add(sub(1.6, 110, 41, 2.6), SI + 0.05, 1.1)
+mu.add(pad([45, 52, 57, 61, 64, 69], DUR - SI, 0.12, 1.6, 2300), SI + 0.03, 1.15)
+mu.add(pad([73, 76, 81, 85], DUR - SI - 0.4, 0.9, 1.6, 3200), SI + 0.4, 0.34)
+for i, m in enumerate([57, 64, 69, 73, 76, 81]):
+    mu.add(felt(m, 3.5, 1.1), SI + 0.05 + i * 0.075, 0.34, -0.5 + i * 0.2)
+mu.add(felt(85, 3, 1), MO["stamp"] + 0.06, 0.3, 0.2)
+for i, (dt, m) in enumerate([(0.05, 78), (0.42, 81), (0.78, 85), (1.2, 88)]):
+    mu.add(felt(m, 2.6, 0.9), CI + dt, 0.24, 0.3 * (-1) ** i)
+b = room(mu.b, 2.4, 0.42, 3800)
+tt = tm(len(b))
+save("music.mp3", b * (np.minimum(1, tt / 0.03) * np.minimum(1, (DUR - tt) / 1.1))[:, None], 0.86)
+
+# ════════ AMBIENTE SINCRONIZADO ════════
+am = Track(DUR)
+n = len(am.b)
+tt = tm(n)
+inside = np.interp(tt, [0, CA + 0.2, CA + 1.3, MO["doorOpen"] + 0.8, SI - 0.1, SI, DUR], [0.28, 0.28, 1, 1, 0.75, 0.16, 0.1])
+for ch in (0, 1):  # lluvia: afuera plena, adentro lejana
+    r = np.random.default_rng(5 + ch)
+    w = r.standard_normal(n)
+    drops = np.zeros(n)
+    idx = r.integers(0, n - 400, int(DUR * 55))
+    drops[idx] = r.uniform(0.3, 1, len(idx))
+    am.b[:, ch] += (filt(w, 900, 9000) * 0.05 + filt(np.convolve(drops, np.exp(-tm(400) * 900), "same"), 1500, 8000) * 0.5 + filt(w, 120, 500) * 0.05) * inside
+hum = (np.sin(2 * np.pi * 120 * tt) + 0.5 * np.sin(2 * np.pi * 240 * tt) + 0.3 * np.sign(np.sin(2 * np.pi * 120 * tt))) * (0.85 + 0.15 * np.sin(tt * 13))
+am.b += (filt(hum, 90, 1400) * np.interp(tt, [0, CA, CA + 1.5, AV - 0.2, AV + 1.5, DUR], [0.1, 0.12, 0.5, 0.35, 0, 0]))[:, None] * 0.05
+
+
+def key_click():
+    m = int(0.035 * SR)
+    return filt(rng.standard_normal(m) * np.exp(-tm(m) * 190), 900, 5200)
+
+
+for start, cps, text in ((MO["hookLine1"], 21, TX["hook1"]), (MO["hookLine2"], 26, TX["hook2"])):
+    for i, c in enumerate(text.replace("\\n", " ")):
+        at = start + (i + 1) / cps
+        if c != " " and at > 0:
+            am.add(key_click(), at, 0.5 * rng.uniform(0.6, 1), rng.uniform(-0.3, 0.1))
+# parpadeo de la lámpara
+for dt in (0.0, 0.14, 0.2):
+    m = int(0.09 * SR)
+    am.add(filt(np.sign(np.sin(2 * np.pi * 118 * tm(m))) * np.exp(-tm(m) * 26) + rng.standard_normal(m) * np.exp(-tm(m) * 220), 200, 6000), MO["flicker"] + dt, 0.4, 0.2)
+am.add(noise(1.5, 150, 1800, lambda x: np.sin(np.pi * x) ** 2), CA + 0.1, 0.5)  # la cámara sale por la vidriera
+
+
+def step(g=1.0):
+    m = int(0.2 * SR)
+    t_ = tm(m)
+    return (filt(rng.standard_normal(m) * np.exp(-t_ * 45), 200, 2600) * 1.1 + np.sin(2 * np.pi * 85 * t_) * np.exp(-t_ * 38) * 0.7 + filt(rng.standard_normal(m) * np.exp(-((t_ - 0.05) ** 2) / 0.0006), 2500, 9000) * 0.4) * g
+
+
+# pasos: misma cuenta que src/story.ts (1,5 m/s, zancada de 1,45 m; frena en 9,6 s)
+T_, x, last = CA + 0.9, 0.0, -1
+while T_ < VU:
+    v = 1.5 if T_ < 9.6 else max(0.0, 1.5 - 0.643 * (T_ - 9.6))
+    x += v / 200
+    s = int(x / 0.725)
+    if s != last and v > 0.25:
+        last = s
+        am.add(step(min(1, 0.45 + (T_ - CA) / 5) * v / 1.5), T_, 0.8, np.interp(T_, [CA, AV], [-0.8, 0.2]))
+    T_ += 1 / 200
+T_ = MO["walkBack"] + 0.15
+while T_ < SI - 0.15:
+    am.add(step(1.05), T_, 0.8, 0.1)
+    T_ += 0.41
+# onda de cercanía: barrido que llega con un tono claro cuando toca a Andrés
+L = MO["waveHit"] - MO["waveStart"]
+m = int(L * SR)
+u = np.linspace(0, 1, m)
+am.add(np.sin(2 * np.pi * np.cumsum(180 + 420 * u**1.4) / SR) * np.sin(np.pi * u) ** 1.2 * 0.5 + filt(rng.standard_normal(m), 500, 4000) * u**2 * 0.5, MO["waveStart"], 0.55, 0)
+am.add(sub(0.7, 150, 55, 6), MO["waveHit"], 0.8)
+for q in (76, 83, 88):
+    am.add(felt(q, 1.6, 1), MO["waveHit"], 0.3)
+# sillón: giro y suspiro hidráulico
+am.add(noise(1.3, 250, 1500, lambda x: np.sin(np.pi * x) ** 1.5), SI + 0.0, 0.45)
+am.add(noise(0.5, 1800, 7000, lambda x: np.exp(-x * 5)), SI + 1.1, 0.22, -0.2)
+am.add(noise(0.45, 400, 5000, lambda x: np.sin(np.pi * x) ** 2), MO["cardIn"] - 0.05, 0.4)
+b = room(am.b, 1.1, 0.18, 5000)
+save("ambiente.mp3", b * np.minimum(1, (DUR - tt) / 0.8)[:, None], 0.8)
+
+# ════════ EFECTOS ════════
+s = Track(1.6)
+for at in (0.0, 0.21):
+    m = int(0.14 * SR)
+    t_ = tm(m)
+    s.add(filt(np.sign(np.sin(2 * np.pi * 155 * t_)) * 0.5 + np.sin(2 * np.pi * 78 * t_), 60, 1800) * np.minimum(1, t_ / 0.008) * np.minimum(1, (0.14 - t_) / 0.02), at, 0.55)
+s.add(felt(81, 1.3, 1.6), 0.05, 0.8, -0.15)
+s.add(felt(88, 1.3, 1.6), 0.17, 0.9, 0.15)
+save("notification.mp3", room(s.b, 0.9, 0.2, 6000), 0.9)
+
+s = Track(1.9)
+s.add(key_click(), 0, 1.6)
+s.add(sub(0.25, 160, 70, 22), 0.01, 0.6)
+s.add(noise(0.75, 180, 1100, lambda x: np.sin(np.pi * x) ** 1.4 * (1 + 0.4 * np.sin(x * 60))), 0.05, 0.8)
+for at, q in ((0.38, 96), (0.47, 100), (0.6, 103), (0.78, 100)):
+    s.add(felt(q, 1.1, 2), at, 0.4, 0.3)
+save("door.mp3", room(s.b, 1.0, 0.3, 7000), 0.9)
+
+s = Track(1.7)
+s.add(sub(0.5, 210, 52, 9), 0, 1.3)
+s.add(noise(0.06, 500, 7000, lambda x: np.exp(-x * 5)), 0, 1.0)
+for i, q in enumerate((81, 85, 88, 93, 97, 100)):
+    s.add(felt(q, 1.2, 1.8), 0.06 + i * 0.045, 0.33, -0.4 + i * 0.16)
+save("stamp.mp3", room(s.b, 1.2, 0.28, 7000), 0.92)

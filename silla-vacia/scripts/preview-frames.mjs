@@ -15,6 +15,6 @@ fs.mkdirSync(outDir, { recursive: true });
 for (const sec of secs) {
   const frame = Math.min(composition.durationInFrames - 1, Math.round(Number(sec) * composition.fps));
   const output = path.join(outDir, `${id}-${String(sec).padStart(5, "0")}s.jpg`);
-  await renderStill({ composition, serveUrl, output, frame, imageFormat: "jpeg", jpegQuality: 80, scale: 0.4, browserExecutable, chromeMode, envVariables, chromiumOptions: { gl: process.env.REMOTION_GL ?? "angle" } });
+  await renderStill({ composition, serveUrl, output, frame, imageFormat: "jpeg", jpegQuality: 80, scale: Number(process.env.SCALE ?? 0.4), browserExecutable, chromeMode, envVariables, chromiumOptions: { gl: process.env.REMOTION_GL ?? "angle" } });
   console.log(output);
 }

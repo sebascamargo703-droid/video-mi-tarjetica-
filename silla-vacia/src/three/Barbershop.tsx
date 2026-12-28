@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { BUSINESS, COLORS, WORLD, type V3 } from "../constants";
 import { rand } from "../motion";
+import { chairYawAt } from "../story";
 import { Chair } from "./Chair";
 import { Box, CHROME, Cyl, Glow, Sphere, useDrawTexture, useReflect, useTextTexture } from "./primitives";
 
@@ -43,7 +44,7 @@ const HeroLamp: React.FC<{ lamp: number; T: number }> = ({ lamp, T }) => {
       <spotLight position={[cx, lampY - 0.02, cz]} target={target} angle={0.66} penumbra={0.8} intensity={17 * lamp} distance={9} decay={1.5} color={COLORS.amber} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0006} shadow-normalBias={0.02} shadow-camera-near={0.3} shadow-camera-far={6} />
       {/* cable, pantalla y bombillo */}
       <Cyl r={0.008} h={room.height - lampY - 0.2} seg={6} position={[cx, (room.height + lampY + 0.2) / 2, cz]} color="#0B0D12" cast={false} />
-      <Cyl r={0.07} r2={0.27} h={0.2} seg={20} position={[cx, lampY + 0.1, cz]} color="#14171D" rough={0.5} metal={0.6} flat={false} cast={false} />
+      <Cyl r={0.07} r2={0.27} h={0.2} seg={20} position={[cx, lampY + 0.1, cz]} color="#14171D" rough={0.9} metal={0} env={0} flat={false} cast={false} />
       <Sphere r={0.055} position={[cx, lampY + 0.02, cz]} color="#FFE9C4" emissive={COLORS.amber} emissiveIntensity={3 * lamp} cast={false} />
       <Glow size={[0.5, 0.5]} position={[cx, lampY - 0.005, cz]} rotation={[Math.PI / 2, 0, 0]} color={COLORS.amber} map={poolTex} opacity={Math.min(1, 0.8 * lamp)} />
       {/* cono de luz: cilindro abierto con degradado, sumado al fondo */}
@@ -153,7 +154,7 @@ export const Interior: React.FC<{ lamp: number; interior: number; T: number }> =
       <Box size={[0.04, 1.0, D]} position={[-room.halfW + 0.02, 0.5, -D / 2]} color="#2B1D14" rough={0.7} cast={false} />
       <Box size={[0.04, 1.0, D]} position={[room.halfW - 0.02, 0.5, -D / 2]} color="#2B1D14" rough={0.7} cast={false} />
 
-      <Chair position={chair.pos} yaw={chair.yaw} />
+      <Chair position={chair.pos} yaw={chairYawAt(T)} />
       <HeroLamp lamp={lamp} T={T} />
       <Station interior={interior} />
 
@@ -170,7 +171,7 @@ export const Interior: React.FC<{ lamp: number; interior: number; T: number }> =
         ))}
       </group>
 
-      {/* cuadros y reloj en la pared izquierda */}
+      {/* cuadros en la pared izquierda */}
       {[
         [-4.6, "#7A1F26", "#E9E4D8"],
         [-2.9, "#1E3A6B", "#C98A2B"],
@@ -182,11 +183,6 @@ export const Interior: React.FC<{ lamp: number; interior: number; T: number }> =
           <Box size={[0.36, 0.36, 0.05]} position={[0, -0.15, 0]} rotation={[0, 0, Math.PI / 4]} color={b as string} cast={false} />
         </group>
       ))}
-      <group position={[-room.halfW + 0.06, 2.45, -1.4]} rotation={[0, Math.PI / 2, 0]}>
-        <Cyl r={0.24} h={0.04} seg={20} rotation={[Math.PI / 2, 0, 0]} color="#E9E4D8" rough={0.6} cast={false} />
-        <Box size={[0.02, 0.17, 0.05]} position={[0.03, 0.06, 0]} rotation={[0, 0, -0.5]} color="#0B0D12" cast={false} />
-        <Box size={[0.015, 0.2, 0.05]} position={[-0.05, 0.05, 0]} rotation={[0, 0, 0.9]} color="#0B0D12" cast={false} />
-      </group>
 
       {/* banca de espera en la pared derecha */}
       <group position={[room.halfW - 0.4, 0, -3.3]}>
@@ -211,7 +207,7 @@ export const Interior: React.FC<{ lamp: number; interior: number; T: number }> =
       ].map(([x, z], i) => (
         <group key={i}>
           <Glow size={[1.1, 0.5]} position={[x, H - 0.005, z]} rotation={[Math.PI / 2, 0, 0]} color={COLORS.warm} opacity={0.08 + 0.92 * interior} additive={false} />
-          <pointLight position={[x, H - 0.35, z]} intensity={7.5 * interior} distance={10} decay={1.6} color={COLORS.warm} />
+          <pointLight position={[x, H - 0.35, z]} intensity={11 * interior} distance={10} decay={1.6} color={COLORS.warm} />
         </group>
       ))}
     </group>

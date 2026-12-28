@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { MOMENTS as M, SCENES, TEXTS } from "../constants";
 import { EASE } from "../motion";
 import type { CamKey } from "../story";
-import { Caption } from "../ui/Caption";
+import { Headline } from "../ui/Headline";
 
 const S = SCENES.vuelta;
 
@@ -13,8 +13,8 @@ const S = SCENES.vuelta;
  * fundido corto a negro (fadeAt en story.ts).
  */
 export const vueltaCam: CamKey[] = [
-  { t: S.from + 1.3, pos: [6.7, 1.7, 5.4], target: [3.6, 1.2, 0.9], fov: 40, ease: EASE.inOut },
-  { t: S.to - 0.1, pos: [5.5, 1.6, 6.0], target: [2.4, 1.25, 0], fov: 38, ease: EASE.inOut },
+  { t: S.from + 1.2, pos: [6.0, 1.25, 4.7], target: [3.35, 1.85, 0.7], fov: 48, ease: EASE.inOut },
+  { t: S.to - 0.05, pos: [3.9, 1.15, 4.5], target: [2.15, 1.85, 0], fov: 47, ease: EASE.inOut },
 ];
 
 export const Scene4Vuelta: React.FC = () => {
@@ -22,7 +22,7 @@ export const Scene4Vuelta: React.FC = () => {
   const t = S.from + useCurrentFrame() / fps;
   return (
     <AbsoluteFill>
-      <Caption text={TEXTS.vuelta} t={t} from={M.turn + 0.2} to={M.fadeOut} />
+      <Headline text={TEXTS.vuelta} size={184} t={t} from={M.turn + 0.15} to={M.fadeOut + 0.1} />
     </AbsoluteFill>
   );
 };
